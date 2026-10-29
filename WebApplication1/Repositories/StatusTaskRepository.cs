@@ -19,9 +19,19 @@ namespace WebApplication1.Repositories;
         await _dbContext.SaveChangesAsync();
     }
 
-    public async Task<List<AddStatusTask>> GetAllStatusProjectAsync(int projectId)
+    public async Task<List<AddStatusTask>> GetAllStatusProjectAsync(int projectId, int userId)
     {
-        return await _dbContext.AddStatusTasks.Where(p => p.ProjectId == projectId).ToListAsync();
+        return await _dbContext.AddStatusTasks.Where(p => p.ProjectId == projectId && p.Project!.UserId == userId).ToListAsync();
     }
 
+    public async Task DeleteStatusTaskAsync(AddStatusTask addStatusTask)
+    {
+        _dbContext.AddStatusTasks.Remove(addStatusTask);
+        await _dbContext.SaveChangesAsync();
+    }
+
+    public async Task<AddStatusTask> getStatusTaskAsync(int statusTaskId ,int projectId)
+    {
+        return await _dbContext.AddStatusTasks.FirstAsync(p => p.Id == statusTaskId && p.ProjectId == projectId );
+    }
 }
