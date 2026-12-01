@@ -12,8 +12,12 @@ export type ProjectResponse = {
   status: string;
 };
 
-export type MemberResponse = {
-  userId: number;
+export type ProjectInvitationResponse = {
+  id: number;
+  projectId: number;
+  invitedUserId: number;
+  invitedByUserId: number;
+  status: string;
 };
 
 export type UpdateProject = {

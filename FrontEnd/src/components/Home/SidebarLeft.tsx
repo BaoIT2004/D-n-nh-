@@ -104,6 +104,10 @@ function SidebarLeft({ onCreateClick }: SidebarLeftProps) {
                 if (item.label === "Board") {
                   setBoard(!board);
                 }
+
+                if (item.label === "Announcement") {
+                  navigate("/invitations");
+                }
               }}
               className="px-3 py-2 hover:bg-blue-100 pl-2 flex gap-2 items-center"
             >

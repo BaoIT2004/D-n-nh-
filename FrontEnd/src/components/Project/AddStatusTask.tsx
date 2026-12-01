@@ -283,7 +283,7 @@ function BoardPage() {
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (!over) return;
-    
+
     const activeType = active.data.current?.type;
     const overType = over.data.current?.type;
 
@@ -391,9 +391,7 @@ function BoardPage() {
         </div>
         <div className="flex">
           <SidebarLeft
-            onCreateClick={
-              () => setProjectOpen((openCreate) => !openCreate) // openCreate giá trị hiên tại của projectOpen
-            }
+            onCreateClick={() => setProjectOpen((openCreate) => !openCreate)}
           />
           {projectOpen && <AddProject />}
           {/* Nội dung chính */}
