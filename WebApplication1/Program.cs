@@ -41,6 +41,8 @@ builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ProjectRepository>();
 builder.Services.AddScoped<ProjectMemberRepository>();
 builder.Services.AddScoped<ProjectMemberService>();
+builder.Services.AddScoped<ProjectInvitationRepository>();
+builder.Services.AddScoped<ProjectInvitationService>();
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<StatusTaskRepository>();
 builder.Services.AddScoped<StatusTaskService>();

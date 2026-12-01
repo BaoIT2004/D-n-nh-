@@ -283,7 +283,7 @@ function BoardPage() {
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
     if (!over) return;
-
+    
     const activeType = active.data.current?.type;
     const overType = over.data.current?.type;
 
