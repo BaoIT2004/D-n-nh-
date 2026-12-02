@@ -210,7 +210,7 @@ namespace WebApplication1.Service
                     StatusId = taskItem.StatusId,
                     Status = taskItem.Status.StatusTask,
                     ProjectId = taskItem.Status?.ProjectId ?? 0,  //ProjectId của Status, và nếu Status là null thì dùng 0 thay vì báo lỗi.
-                    CreatedByEmail = taskItem.CreatedByUser?.Email,
+                    CreatedByEmail = taskItem.CreatedByUser?.Email ?? string.Empty,
                     ParentId = taskItem.ParentId,
                     AssigneeId = taskItem.AssigneeId,
                     AssigneeEmail = taskItem.Assignee?.Email,
@@ -399,9 +399,18 @@ namespace WebApplication1.Service
                 };
             }
 
+            var taskItems = new List<TaskItem> { taskItem };
+            var descendants = await _taskItemRepositories.GetDescendantTaskItemsAsync(taskItemId);
+            taskItems.AddRange(descendants);
+
             // Lấy danh sách file đính kèm của Task
-            // Lấy danh sách file đính kèm của Task
-            var attachments = await _taskAttachmentRepository.GetTaskAttachmentsAsync(taskItemId);
+            var attachments = new List<TaskAttachment>();
+
+            for (int i = 0; i < taskItems.Count; i++)
+            {
+                var taskAttachments = await _taskAttachmentRepository.GetTaskAttachmentsAsync(taskItems[i].Id);
+                attachments.AddRange(taskAttachments);
+            }
             // Đường dẫn thư mục lưu file
             var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
             try
@@ -430,7 +439,7 @@ namespace WebApplication1.Service
                 };
             }
             //Xóa công việc
-            await _taskItemRepositories.DeleteTaskItemReposity(taskItem);
+            await _taskItemRepositories.DeleteTaskItemReposity(taskItems);
 
             return new ApiResponse<bool>
             {
@@ -512,7 +521,6 @@ namespace WebApplication1.Service
                 Errors = new List<string>()
             };
         }
-
 
         //Di chuyển các item
         public async Task<ApiResponse<ReorderTaskItemResponseDto>> ReorderTaskItemAsync(int taskItemId, int userId, ReorderTaskItemRequestDto request)

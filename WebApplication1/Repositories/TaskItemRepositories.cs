@@ -64,14 +64,48 @@ namespace WebApplication1.Repositories
                 .FirstOrDefaultAsync(p => p.Id == taskItemId);
         }
 
+        // lấy toàn bộ task con
+
+
+        public async Task<List<TaskItem>> GetDescendantTaskItemsAsync(int rootTaskItemId)
+        {
+            var result = new List<TaskItem>();  // tạo danh sách kết quả
+            var visited = new HashSet<int> { rootTaskItemId };
+            var parentIds = new List<int> { rootTaskItemId }; //Lưu ID Task cha ban đầu
+
+            while (parentIds.Count > 0)
+            {
+                var children = await _dbcontext.TaskItem.Where(t => t.ParentId.HasValue && //Kiểm tra Task có ID cha hay không
+                parentIds.Contains(t.ParentId.Value))//Kiểm tra ID cha của Task có nằm trong danh sách parentIds không.
+                .ToListAsync(); //Thực hiện truy vấn Database và lấy danh sách Task tìm được.
+
+                var nextLevel = children
+                .Where(task => visited.Add(task.Id))
+                .ToList();
+
+                if (nextLevel.Count == 0) //Kiểm tra không còn Task con
+                {
+                    break;
+                }
+
+                result.AddRange(nextLevel); //Thêm Task con vào kết quả
+                parentIds = nextLevel.Select(t => t.Id).ToList(); //Cập nhật danh sách ID cha
+            }
+            return result;
+        }
+
+
 
         public async Task<TaskItem?> GetTaskItemByStatusIdAsync(int statusId)
         {
             return await _dbcontext.TaskItem.FirstOrDefaultAsync(p => p.StatusId == statusId);
         }
-        public async Task DeleteTaskItemReposity(TaskItem taskItem)
+        public async Task DeleteTaskItemReposity(List<TaskItem> taskItems)
         {
-            taskItem.DelFlag = true;
+            for (int i = 0; i < taskItems.Count; i++)
+            {
+                taskItems[i].DelFlag = true;
+            }
             await _dbcontext.SaveChangesAsync();
         }
 
