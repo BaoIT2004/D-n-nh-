@@ -85,11 +85,14 @@ export function reorderTaskItem(
   statusId: number,
   ids: number[],
 ): Promise<ServiceResult<ReorderStatusResponse>> {
-  return apiRequest<ReorderStatusResponse>(`/api/TaskItem/reorder/${taskItemId}`, {
-    method: "PUT",
-    body: JSON.stringify({
-      statusId,
-      ids,
-    }),
-  });
+  return apiRequest<ReorderStatusResponse>(
+    `/api/TaskItem/reorder/${taskItemId}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        statusId,
+        ids,
+      }),
+    },
+  );
 }
