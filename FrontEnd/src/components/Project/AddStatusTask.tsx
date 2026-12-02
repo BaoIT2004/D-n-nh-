@@ -192,7 +192,7 @@ function BoardPage() {
       { projectId: projectIdNumber, email },
       {
         onSuccess: () => {
-          toast.success("Thêm người thành công");
+          toast.success("Gửi lời mời thành công");
           setEmail("");
         },
         onError: (error) => {
@@ -237,9 +237,7 @@ function BoardPage() {
       const oldIndex = sourceTasks.findIndex(
         (task) => task.id === activeTaskId,
       );
-      const newIndex = sourceTasks.findIndex(
-        (task) => task.id === overTaskId,
-      );
+      const newIndex = sourceTasks.findIndex((task) => task.id === overTaskId);
 
       if (oldIndex === -1 || newIndex === -1 || oldIndex === newIndex) return;
 
@@ -306,7 +304,10 @@ function BoardPage() {
       const activeTaskId = Number(String(active.id).replace("item-", ""));
       const sourceStatusId = active.data.current?.statusId as number;
 
-      if (!Number.isInteger(activeTaskId) || !Number.isInteger(sourceStatusId)) {
+      if (
+        !Number.isInteger(activeTaskId) ||
+        !Number.isInteger(sourceStatusId)
+      ) {
         return;
       }
 
@@ -356,9 +357,7 @@ function BoardPage() {
       ) {
         const sourceTasks =
           queryClient.getQueryData<GetAllTaskItem[]>(sourceKey) ?? [];
-        const activeTask = sourceTasks.find(
-          (task) => task.id === activeTaskId,
-        );
+        const activeTask = sourceTasks.find((task) => task.id === activeTaskId);
         if (activeTask) {
           let insertIndex = finalTargetTasks.length;
           if (overType === "item") {

@@ -143,8 +143,11 @@ namespace WebApplication1.Service
                 {
                     Id = invitation.Id,
                     ProjectId = invitation.ProjectId,
+                    ProjectName = invitation.Project?.nameProject ?? string.Empty,
                     InvitedUserId = invitation.InvitedUserId,
                     InvitedByUserId = invitation.InvitedByUserId,
+                    InvitedUserEmail = invitation.InvitedUser?.Email,
+                    InvitedByUserEmail = invitation.InvitedByUser?.Email,
                     Status = invitation.Status
                 }).ToList(),
                 Errors = new List<string>()

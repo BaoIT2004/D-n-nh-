@@ -24,6 +24,9 @@ namespace WebApplication1.Repositories
         public async Task<List<ProjectInvitation>> GetInvitationsByUserIdAsync(int userId)
         {
             return await _dbContext.ProjectInvitations
+            .Include(x=>x.Project)
+            .Include(x => x.InvitedUser)
+            .Include(x=>x.InvitedByUser)
             .Where(x => x.InvitedUserId == userId && x.Status == "Pending")
             .OrderByDescending(x => x.Id) //Sắp xếp kết quả theo Id giảm dần
             .ToListAsync();
