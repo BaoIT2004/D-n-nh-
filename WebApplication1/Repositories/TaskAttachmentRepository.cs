@@ -13,8 +13,6 @@ namespace WebApplication1.Repositories
             _dbContext = dbcontext;
         }
 
-
-
         //hàm lấy attachment
         public Task<TaskAttachment?> GetAttachmentAsync(int attachmentId)
         {
@@ -23,9 +21,15 @@ namespace WebApplication1.Repositories
 
         public Task<List<TaskAttachment>> GetTaskAttachmentsAsync(int taskItemId)
         {
+            return _dbContext.TaskAttachments.Where(a => a.TaskItemId == taskItemId).OrderByDescending(a=> a.UploadedAt).ToListAsync();
+        }
+
+        public Task<List<TaskAttachment>> GetAttachmentsByTaskItemIdsAsync(IEnumerable<int> taskItemId)  //  nhận danh sách Id
+        {
+
+            var ids = taskItemId.ToList(); // loại bỏ Id bị trùng chuyển thành
             return _dbContext.TaskAttachments
-                .Where(attachment => attachment.TaskItemId == taskItemId)
-                .OrderByDescending(attachment => attachment.UploadedAt)
+                .Where(attachment => ids.Contains(attachment.TaskItemId))
                 .ToListAsync();
         }
 
@@ -47,5 +51,6 @@ namespace WebApplication1.Repositories
         {
             return _dbContext.TaskItem.Include(t => t.Status).FirstOrDefaultAsync(task => task.Id == taskItemId);
         }
+
     }
 }

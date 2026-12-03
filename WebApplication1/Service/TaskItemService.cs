@@ -400,46 +400,49 @@ namespace WebApplication1.Service
             }
 
             var taskItems = new List<TaskItem> { taskItem };
-            var descendants = await _taskItemRepositories.GetDescendantTaskItemsAsync(taskItemId);
+            var descendants = await _taskItemRepositories.GetDescendantTaskItemsAsync(
+                taskItemId,
+                taskItem.Status.ProjectId
+            );
             taskItems.AddRange(descendants);
+            var taskItemIds = taskItems.Select(t => t.Id).ToList();
+            var attachments = await _taskAttachmentRepository.GetAttachmentsByTaskItemIdsAsync(taskItemIds);
 
-            // Lấy danh sách file đính kèm của Task
-            var attachments = new List<TaskAttachment>();
+            // Lưu soft-delete trước khi dọn file để lỗi file không làm task còn hoạt động nhưng mất attachment.
+            await _taskItemRepositories.DeleteTaskItemReposity(taskItems);
 
-            for (int i = 0; i < taskItems.Count; i++)
-            {
-                var taskAttachments = await _taskAttachmentRepository.GetTaskAttachmentsAsync(taskItems[i].Id);
-                attachments.AddRange(taskAttachments);
-            }
             // Đường dẫn thư mục lưu file
             var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
-            try
+            var failedFileNames = new List<string>();
+            foreach (var attachment in attachments)
             {
-                // Duyệt qua từng file đính kèm
-                foreach (var attachment in attachments)
+                var fileName = Path.GetFileName(attachment.StoredFileName);
+                var filePath = Path.Combine(directory, fileName);
+                try
                 {
-                    // Lấy đường dẫn file
-                    var filePath = Path.Combine(directory, Path.GetFileName(attachment.StoredFileName));
-                    // Kiểm tra file có tồn tại không
-                    if (System.IO.File.Exists(filePath))
-                    {
-                        // Xóa file
-                        System.IO.File.Delete(filePath);
-                    }
+                    System.IO.File.Delete(filePath);
+                }
+                catch (IOException)
+                {
+                    failedFileNames.Add(fileName);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    failedFileNames.Add(fileName);
                 }
             }
-            catch (Exception)
+
+            if (failedFileNames.Count > 0)
             {
                 return new ApiResponse<bool>
                 {
-                    StatusCode = 500,
+                    StatusCode = StatusCodes.Status500InternalServerError,
                     Status = false,
-                    Message = "Không thể xóa file đính kèm.",
-                    Data = false
+                    Message = "Task đã được xóa khỏi cơ sở dữ liệu nhưng một số file chưa xóa được; cần dọn thủ công.",
+                    Data = false,
+                    Errors = failedFileNames
                 };
             }
-            //Xóa công việc
-            await _taskItemRepositories.DeleteTaskItemReposity(taskItems);
 
             return new ApiResponse<bool>
             {
