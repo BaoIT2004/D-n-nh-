@@ -5,6 +5,7 @@ import type {
   TaskItemDetail,
   UpdateTaskItemResponse,
 } from "../types/TaskITem";
+import type { ReorderStatusResponse } from "../types/statusTask";
 
 // Thêm
 export function addTaskItem(
@@ -76,4 +77,22 @@ export function updateTaskItem(
       description,
     }),
   });
+}
+
+// sắp xêp
+export function reorderTaskItem(
+  taskItemId: number,
+  statusId: number,
+  ids: number[],
+): Promise<ServiceResult<ReorderStatusResponse>> {
+  return apiRequest<ReorderStatusResponse>(
+    `/api/TaskItem/reorder/${taskItemId}`,
+    {
+      method: "PUT",
+      body: JSON.stringify({
+        statusId,
+        ids,
+      }),
+    },
+  );
 }

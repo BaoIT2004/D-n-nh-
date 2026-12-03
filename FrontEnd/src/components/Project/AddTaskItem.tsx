@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import toast from "react-hot-toast";
@@ -13,7 +13,6 @@ import type { ReactNode } from "react";
 import { useTaskItems } from "../../hooks/tasks/use-task-items";
 import {
   useCreateTaskItem,
-  useDeleteTaskItem,
   useUpdateTaskItem,
 } from "../../hooks/tasks/use-task-item-mutations";
 import { useNavigate } from "react-router-dom";
@@ -23,6 +22,7 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import DeleteTaskModal from "../Project/DeleteProject";
 
 //Kéo thả
 function SortableItem({
@@ -36,8 +36,8 @@ function SortableItem({
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({
-      id,
-      data: { type: "task", statusId },
+      id: `item-${id}`,
+      data: { type: "item", statusId: statusId },
     });
 
   const style = {
@@ -69,9 +69,9 @@ function AddStatusItem({
   const [showSetting, setShowSetting] = useState<number | null>(null);
   const { mutate: createTaskItem } = useCreateTaskItem();
   const { mutate: updateTaskItem } = useUpdateTaskItem();
-  const { mutate: deleteTaskItem } = useDeleteTaskItem();
   const navigate = useNavigate();
-  const [, setItems] = useState<number[]>([]);
+  const [showDelete, setShowDelete] = useState(false);
+  const [deleteTaskId, setDeleteTaskId] = useState<number | null>(null);
 
   function toDateOnly(date: Date) {
     const year = String(date.getFullYear()).padStart(4, "0");
@@ -142,24 +142,6 @@ function AddStatusItem({
     );
   }
 
-  //xóa dự án
-  function handleDeleteTaskItem(taskItemId: number) {
-    deleteTaskItem(
-      {
-        taskItemId,
-        statusId,
-      },
-      {
-        onSuccess: () => {
-          toast.success("Xóa thành công");
-        },
-        onError: (Error) => {
-          toast.error(Error.message);
-        },
-      },
-    );
-  }
-
   const menuItem = [
     {
       icons: <GoBug className="text-red-500" />,
@@ -175,16 +157,11 @@ function AddStatusItem({
     },
   ];
 
-  //
-  useEffect(() => {
-    setItems(taskItem.map((s) => s.id));
-  }, [taskItem]);
-
   return (
     <div>
       <div className="space-y-2">
         <SortableContext
-          items={taskItem.map((task) => task.id)}
+          items={taskItem.map((task) => `item-${task.id}`)}
           strategy={verticalListSortingStrategy}
         >
           {taskItem.map((task) => (
@@ -243,9 +220,11 @@ function AddStatusItem({
                           />
                           <div className="absolute right-0 top-full z-50 mt-1 w-32 rounded bg-white shadow-md">
                             <button
-                              className="block w-full p-2 text-left hover:bg-gray-100"
+                              className="block w-full p-2 text-left hover:bg-gray-100 border border-gray-300 text-red-600 rounded"
                               onClick={() => {
-                                handleDeleteTaskItem(task.id);
+                                setDeleteTaskId(task.id);
+                                // Đóng Setting cũ và mở Modal xóa mới, tránh hai giao diện cùng hiển thị một lúc.
+                                setShowDelete(true);
                                 setShowSetting(null);
                               }}
                             >
@@ -389,6 +368,13 @@ function AddStatusItem({
             </button>
           </div>
         </div>
+      )}
+      {showDelete && deleteTaskId !== null && (
+        <DeleteTaskModal
+          onClose={() => setShowDelete(false)}
+          taskItemId={deleteTaskId}
+          statusId={statusId}
+        />
       )}
     </div>
   );

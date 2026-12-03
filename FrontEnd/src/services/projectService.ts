@@ -1,7 +1,7 @@
 import { apiRequest, type ServiceResult } from "./Api";
 import type {
-  MemberResponse,
   Project,
+  ProjectInvitationResponse,
   ProjectResponse,
   UpdateProject,
 } from "../types/project";
@@ -40,11 +40,11 @@ export function createProject(
 
 // thêm thành viên
 export function addMember(
-  projectId: number, // result = await addMember(projectId, {userId: memberId}); (// file: use-create-post)
-  request: object,
-): Promise<ServiceResult<MemberResponse>> {
-  return apiRequest<MemberResponse>(
-    `/api/ProjectMembers/${projectId}/members`,
+  projectId: number,
+  request: { email: string },
+): Promise<ServiceResult<ProjectInvitationResponse>> {
+  return apiRequest<ProjectInvitationResponse>(
+    `/api/ProjectInvitation/projects/${projectId}/members`,
     {
       method: "POST",
       body: JSON.stringify(request),

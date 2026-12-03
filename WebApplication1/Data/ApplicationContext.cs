@@ -11,14 +11,11 @@ public class ApplicationContext(  // constructor
     public DbSet<User> Users { get; set; } // quản lý các objject user
     public DbSet<newProject> Projects { get; set; } // quản lý các objject tạo ra dự án
     public DbSet<RefreshToken> RefreshTokens { get; set; }
-
     public DbSet<TaskItem> TaskItem { get; set; }
-
     public DbSet<AddStatusTask> AddStatusTasks { get; set; }
-
     public DbSet<ProjectManger> ProjectMembers { get; set; }
-
     public DbSet<TaskAttachment> TaskAttachments { get; set; }
+    public DbSet<ProjectInvitation> ProjectInvitations { get; set; }
 
     public override Task<int> SaveChangesAsync(CancellationToken ct = default)
     {

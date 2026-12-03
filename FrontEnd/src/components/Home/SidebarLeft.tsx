@@ -9,6 +9,7 @@ import { MdMenuOpen } from "react-icons/md";
 import { useNavigate } from "react-router-dom";
 import { SiAlby } from "react-icons/si";
 import { useProjects } from "../../hooks/projects/use-projects";
+import ProjectInvitationNotification from "../Member/ProjectInvitationNotification";
 
 type SidebarLeftProps = {
   onCreateClick: () => void; // onCreateClick tên thuộc tính hàm sẽ nhân , () => void kiểu hàm không nhận tham số () và không yêu cầu trả về giá trị void
@@ -20,6 +21,8 @@ function SidebarLeft({ onCreateClick }: SidebarLeftProps) {
   const [board, setBoard] = useState(true);
   const navigate = useNavigate();
   const { data: project = [], error, isLoading } = useProjects();
+
+  const [showInvitations, setShowInvitations] = useState(false);
   console.log({ project, error, isLoading });
   const menuItem = [
     {
@@ -104,8 +107,12 @@ function SidebarLeft({ onCreateClick }: SidebarLeftProps) {
                 if (item.label === "Board") {
                   setBoard(!board);
                 }
+
+                if (item.label === "Announcement") {
+                  setShowInvitations(!showInvitations);
+                }
               }}
-              className="px-3 py-2 hover:bg-blue-100 pl-2 flex gap-2 items-center"
+              className="px-3 py-2 hover:bg-blue-100 pl-2 flex gap-2 items-center cursor-pointer"
             >
               <div>{item.icons}</div>
               <p
@@ -113,6 +120,14 @@ function SidebarLeft({ onCreateClick }: SidebarLeftProps) {
               >
                 {item.label}
               </p>
+              {item.label === "Announcement" && showInvitations && (
+                <div
+                  className="fixed left-44 top-90 z-50"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <ProjectInvitationNotification />
+                </div>
+              )}
             </li>
           );
         })}

@@ -210,7 +210,7 @@ namespace WebApplication1.Service
                     StatusId = taskItem.StatusId,
                     Status = taskItem.Status.StatusTask,
                     ProjectId = taskItem.Status?.ProjectId ?? 0,  //ProjectId của Status, và nếu Status là null thì dùng 0 thay vì báo lỗi.
-                    CreatedByEmail = taskItem.CreatedByUser?.Email,
+                    CreatedByEmail = taskItem.CreatedByUser?.Email ?? string.Empty,
                     ParentId = taskItem.ParentId,
                     AssigneeId = taskItem.AssigneeId,
                     AssigneeEmail = taskItem.Assignee?.Email,
@@ -399,9 +399,18 @@ namespace WebApplication1.Service
                 };
             }
 
+            var taskItems = new List<TaskItem> { taskItem };
+            var descendants = await _taskItemRepositories.GetDescendantTaskItemsAsync(taskItemId);
+            taskItems.AddRange(descendants);
+
             // Lấy danh sách file đính kèm của Task
-            // Lấy danh sách file đính kèm của Task
-            var attachments = await _taskAttachmentRepository.GetTaskAttachmentsAsync(taskItemId);
+            var attachments = new List<TaskAttachment>();
+
+            for (int i = 0; i < taskItems.Count; i++)
+            {
+                var taskAttachments = await _taskAttachmentRepository.GetTaskAttachmentsAsync(taskItems[i].Id);
+                attachments.AddRange(taskAttachments);
+            }
             // Đường dẫn thư mục lưu file
             var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
             try
@@ -430,7 +439,7 @@ namespace WebApplication1.Service
                 };
             }
             //Xóa công việc
-            await _taskItemRepositories.DeleteTaskItemReposity(taskItem);
+            await _taskItemRepositories.DeleteTaskItemReposity(taskItems);
 
             return new ApiResponse<bool>
             {
@@ -508,6 +517,96 @@ namespace WebApplication1.Service
                     TaskItemId = taskItem.Id,
                     AssigneeId = taskItem.AssigneeId,
                     AssigneeEmail = assigneeEmail
+                },
+                Errors = new List<string>()
+            };
+        }
+
+        //Di chuyển các item
+        public async Task<ApiResponse<ReorderTaskItemResponseDto>> ReorderTaskItemAsync(int taskItemId, int userId, ReorderTaskItemRequestDto request)
+        {
+            // 1. Tìm task
+            var taskItem = await _taskItemRepositories.GetStatusItemAsync(taskItemId);
+            if (taskItem == null || taskItem.Status == null)
+            {
+                return new ApiResponse<ReorderTaskItemResponseDto>
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Status = false,
+                    Message = "Không tìm thấy công việc",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            // 2. Kiểm tra người gọi có thuộc dự án không
+            var projectId = taskItem.Status.ProjectId;
+            var canAccess = await _projectRepository.CanAccessProjectAsync(projectId, userId);
+            if (!canAccess)
+            {
+                return new ApiResponse<ReorderTaskItemResponseDto>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Bạn không có quyền truy cập dự án",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            //Kiểm tra cột đích có tồn tại không
+            var targetColumn = await _statusTaskRepository.GetStatusTaskById(request.StatusId);
+            if (targetColumn == null || targetColumn.ProjectId != projectId)
+            {
+                return new ApiResponse<ReorderTaskItemResponseDto>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Không tìm thấy cột đích",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            var column = await _taskItemRepositories.GetTasksForReorderAsync(request.StatusId);
+
+            if (!column.Any(t => t.Id == taskItemId))
+            {
+                column.Add(taskItem);
+            }
+
+            var expectedIds = column.Select(t => t.Id).OrderBy(id => id).ToList();  // db
+            var idsFromClient = request.Ids.OrderBy(id => id).ToList(); //client
+
+            if (!expectedIds.SequenceEqual(idsFromClient))
+            {
+                return new ApiResponse<ReorderTaskItemResponseDto>
+                {
+                    StatusCode = StatusCodes.Status400BadRequest,
+                    Status = false,
+                    Message = "Danh sách không khớp dữ liệu, vui lòng tải lại trang",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            for (int i = 0; i < request.Ids.Count; i++)
+            {
+                var task = column.First(t => t.Id == request.Ids[i]);
+                task.StatusId = request.StatusId;
+                task.Position = i + 1;
+            }
+            await _taskItemRepositories.SaveChangeAsync();
+
+            return new ApiResponse<ReorderTaskItemResponseDto>
+            {
+                StatusCode = StatusCodes.Status200OK,
+                Status = true,
+                Message = "Thay đổi thành công",
+                Data = new ReorderTaskItemResponseDto
+                {
+                    Ids = request.Ids,
+                    StatusId = request.StatusId
                 },
                 Errors = new List<string>()
             };
