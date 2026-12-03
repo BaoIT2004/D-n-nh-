@@ -283,36 +283,33 @@ namespace WebApplication1.Services
                     Errors = new List<string>()
                 };
             }
-            //note:
-            // environment.ContentRootPath: đường dẫn thư mục gốc của project backend.
-            // "App_Data": thư mục chứa dữ liệu của ứng dụng.
-            // "TaskAttachments": thư mục chứa các file đính kèm của TaskItem.
-            var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
-
-            // attachment.StoredFileName Là tên file được lưu trong database.
-            // Path.GetFileName() Lấy riêng tên file, bỏ phần đường dẫn nếu có.
-
-            var filePath = Path.Combine(directory, Path.GetFileName(attachment.StoredFileName));
-
-            try
-            {
-                if (File.Exists(filePath)) // File.Exists hàm có sẵn trogn C# kiểm tra xem có file hay không
-                {
-                    File.Delete(filePath);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Không xóa được file {FilePath}", filePath);
-                return new ApiResponse<bool>
-                {
-                    StatusCode = StatusCodes.Status500InternalServerError,
-                    Status = false,
-                    Message = "Không thể xóa file trên máy chủ. Vui lòng thử lại.",
-                    Data = false,
-                    Errors = new List<string> { "Lỗi xóa file vật lý" }
-                };
-            }
+            // //note:
+            // // environment.ContentRootPath: đường dẫn thư mục gốc của project backend.
+            // // "App_Data": thư mục chứa dữ liệu của ứng dụng.
+            // // "TaskAttachments": thư mục chứa các file đính kèm của TaskItem.
+            // var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
+            // // attachment.StoredFileName Là tên file được lưu trong database.
+            // // Path.GetFileName() Lấy riêng tên file, bỏ phần đường dẫn nếu có.
+            // var filePath = Path.Combine(directory, Path.GetFileName(attachment.StoredFileName));
+            // try
+            // {
+            //     if (File.Exists(filePath)) // File.Exists hàm có sẵn trogn C# kiểm tra xem có file hay không
+            //     {
+            //         File.Delete(filePath);
+            //     }
+            // }
+            // catch (Exception ex)
+            // {
+            //     _logger.LogError(ex, "Không xóa được file {FilePath}", filePath);
+            //     return new ApiResponse<bool>
+            //     {
+            //         StatusCode = StatusCodes.Status500InternalServerError,
+            //         Status = false,
+            //         Message = "Không thể xóa file trên máy chủ. Vui lòng thử lại.",
+            //         Data = false,
+            //         Errors = new List<string> { "Lỗi xóa file vật lý" }
+            //     };
+            // }
 
             //B2: Xóa dữ liệu trong Database
             try
@@ -327,7 +324,7 @@ namespace WebApplication1.Services
                 {
                     StatusCode = StatusCodes.Status500InternalServerError,
                     Status = false,
-                    Message = "File đã xóa nhưng không thể xóa thông tin trong Database. Vui lòng thử lại.",
+                    Message = "Không thể xóa mềm thông tin file trong Database. Vui lòng thử lại.",
                     Data = false
                 };
             }
