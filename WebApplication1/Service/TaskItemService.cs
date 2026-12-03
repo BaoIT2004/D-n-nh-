@@ -406,43 +406,8 @@ namespace WebApplication1.Service
             );
             taskItems.AddRange(descendants);
             var taskItemIds = taskItems.Select(t => t.Id).ToList();
-            var attachments = await _taskAttachmentRepository.GetAttachmentsByTaskItemIdsAsync(taskItemIds);
-
-            // Lưu soft-delete trước khi dọn file để lỗi file không làm task còn hoạt động nhưng mất attachment.
+            await _taskAttachmentRepository.SoftDeleteAttachmentsByTaskItemIdsAsync(taskItemIds);
             await _taskItemRepositories.DeleteTaskItemReposity(taskItems);
-
-            // Đường dẫn thư mục lưu file
-            var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
-            var failedFileNames = new List<string>();
-            foreach (var attachment in attachments)
-            {
-                var fileName = Path.GetFileName(attachment.StoredFileName);
-                var filePath = Path.Combine(directory, fileName);
-                try
-                {
-                    System.IO.File.Delete(filePath);
-                }
-                catch (IOException)
-                {
-                    failedFileNames.Add(fileName);
-                }
-                catch (UnauthorizedAccessException)
-                {
-                    failedFileNames.Add(fileName);
-                }
-            }
-
-            if (failedFileNames.Count > 0)
-            {
-                return new ApiResponse<bool>
-                {
-                    StatusCode = StatusCodes.Status500InternalServerError,
-                    Status = false,
-                    Message = "Task đã được xóa khỏi cơ sở dữ liệu nhưng một số file chưa xóa được; cần dọn thủ công.",
-                    Data = false,
-                    Errors = failedFileNames
-                };
-            }
 
             return new ApiResponse<bool>
             {

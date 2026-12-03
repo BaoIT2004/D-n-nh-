@@ -1,6 +1,6 @@
 namespace WebApplication1.Models;
 
-public class TaskAttachment
+public class TaskAttachment : BaseEntity
 {
     public int Id { get; set; }
     public required string FileName { get; set; }
