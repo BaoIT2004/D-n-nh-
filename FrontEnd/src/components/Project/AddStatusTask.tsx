@@ -84,10 +84,13 @@ function BoardPage() {
   const queryClient = useQueryClient();
   const { data: statusTasks = [] } = useStatusTasks(projectIdNumber);
   const { data: projects = [] } = useProjects();
-  const { mutate } = useAddMember();
+  const { mutate, isPending: isAddingMember } = useAddMember();
   const reorder = useReorderStatus(projectIdNumber);
   const moveTask = useReorderTaskItem();
   const dragReorderedRef = useRef(false);
+  const addingStatusRef = useRef(false);
+  const addingMemberRef = useRef(false);
+  const [isAddingStatus, setIsAddingStatus] = useState(false);
 
   const [projectOpen, setProjectOpen] = useState(false); // projectOpen ban đầu là false
   const [modal, setModal] = useState(false);
@@ -137,10 +140,13 @@ function BoardPage() {
 
   //thêm trạng thái
   const handleAddStatusTask = async () => {
+    if (addingStatusRef.current) return;
     if (!Number.isInteger(projectIdNumber) || projectIdNumber <= 0) {
       toast.error("ID dư án không hợp lệ");
       return;
     }
+    addingStatusRef.current = true;
+    setIsAddingStatus(true);
     try {
       const result = await AddStatusTask(status, projectIdNumber);
       if (result.success) {
@@ -164,6 +170,9 @@ function BoardPage() {
     } catch (err) {
       console.error("Lỗi: ", err);
       toast.error("không thể thêm trạng thái");
+    } finally {
+      addingStatusRef.current = false;
+      setIsAddingStatus(false);
     }
   };
 
@@ -178,6 +187,7 @@ function BoardPage() {
 
   //thêm thành viên
   function handAddMember() {
+    if (addingMemberRef.current || isAddingMember) return;
     if (!email.trim()) {
       toast.error("Vui lòng nhập email người cần thêm.");
       return;
@@ -188,6 +198,7 @@ function BoardPage() {
       return;
     }
 
+    addingMemberRef.current = true;
     mutate(
       { projectId: projectIdNumber, email },
       {
@@ -197,6 +208,9 @@ function BoardPage() {
         },
         onError: (error) => {
           toast.error(error.message);
+        },
+        onSettled: () => {
+          addingMemberRef.current = false;
         },
       },
     );
@@ -417,10 +431,12 @@ function BoardPage() {
                     onChange={(e) => setEmail(e.target.value)} // nhập nội dung hiện tại
                   />
                   <button
+                    type="button"
+                    disabled={isAddingMember}
                     className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 ml-2"
                     onClick={handAddMember}
                   >
-                    Thêm
+                    {isAddingMember ? "Đang gửi..." : "Thêm"}
                   </button>
                 </div>
               )}
@@ -505,10 +521,12 @@ function BoardPage() {
                               Close
                             </button>
                             <button
+                              type="button"
+                              disabled={isAddingStatus}
                               className="rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-600"
                               onClick={handleAddStatusTask}
                             >
-                              Add
+                              {isAddingStatus ? "Adding..." : "Add"}
                             </button>
                           </div>
                         </div>

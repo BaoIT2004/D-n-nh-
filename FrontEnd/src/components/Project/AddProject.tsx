@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useCreateProject } from "../../hooks/projects/use-create-project";
 
 function AddProject() {
   const [nameProject, setNameProject] = useState("");
   const [status, setStatus] = useState("private");
-  const { mutate } = useCreateProject();
+  const { mutate, isPending } = useCreateProject();
   const [showForm, setShowForm] = useState(true);
+  const creatingProjectRef = useRef(false);
 
   function handleCancel() {
     setShowForm(false);
@@ -15,7 +16,10 @@ function AddProject() {
     return null;
   }
 
-  async function HandleNewProject() {
+  function handleNewProject() {
+    if (creatingProjectRef.current || isPending) return;
+    creatingProjectRef.current = true;
+
     mutate(
       { nameProject, status },
       {
@@ -25,6 +29,9 @@ function AddProject() {
         },
         onError: (error) => {
           toast.error(error.message);
+        },
+        onSettled: () => {
+          creatingProjectRef.current = false;
         },
       },
     );
@@ -69,16 +76,19 @@ function AddProject() {
           </select>
           <div className="flex items-center gap-3 mt-3 ml-12">
             <button
+              type="button"
               className="border border-gray-200 rounded-md w-20 h-8 text-sm"
               onClick={handleCancel}
             >
               Hủy
             </button>
             <button
-              className="bg-[#1868DB] text-white w-20 h-8 rounded-md flex items-center justify-center text-sm"
-              onClick={HandleNewProject}
+              type="button"
+              disabled={isPending}
+              className="bg-[#1868DB] text-white w-20 h-8 rounded-md flex items-center justify-center text-sm disabled:cursor-not-allowed disabled:opacity-60"
+              onClick={handleNewProject}
             >
-              Tạo dự án
+              {isPending ? "Đang tạo..." : "Tạo dự án"}
             </button>
           </div>
         </div>
