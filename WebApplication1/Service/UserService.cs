@@ -152,16 +152,30 @@ namespace WebApplication1.Service
             };
         }
 
-        public async Task<ApiResponse<UpdateUserResponseDto>> UpdateUser(UpdateUserRequestDTo request)
+        public async Task<ApiResponse<UpdateUserResponseDto>> UpdateUser(UpdateUserRequestDTo request, int userId)
         {
-            var user = await _userRepository.GetUserById(request.Id);
+            var user = await _userRepository.GetUserById(userId);
             if (user == null)
             {
                 return new ApiResponse<UpdateUserResponseDto>
                 {
-                    StatusCode = StatusCodes.Status400BadRequest,
+                    StatusCode = StatusCodes.Status404NotFound,
                     Status = false,
-                    Message = "Không tìm thấy email người dùng",
+                    Message = "Không tìm thấy người dùng",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            //Kiểm tra email có trùng hay không
+            var emailUser = await _userRepository.GetByEmailAsync(request.Email);
+            if (emailUser != null && emailUser.Id != userId)
+            {
+                return new ApiResponse<UpdateUserResponseDto>
+                {
+                    StatusCode = StatusCodes.Status409Conflict,
+                    Status = false,
+                    Message = "Email đã được sử dụng",
                     Data = null!,
                     Errors = new List<string>()
                 };
