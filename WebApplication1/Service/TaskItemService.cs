@@ -36,6 +36,7 @@ namespace WebApplication1.Service
             {
                 err.Add("Không để trống tên");
             }
+
             if (err.Count > 0)
             {
                 return new ApiResponse<AddTaskItemResponseDto>
@@ -57,14 +58,11 @@ namespace WebApplication1.Service
                     StatusCode = 404,
                     Status = false,
                     Message = "Trạng thái không tồn tại",
-                    Data = null!
+                    Data = null!,
+                    Errors = new List<string>()
                 };
             }
-
-            var canAccess = await _projectRepository.CanAccessProjectAsync(
-                response.ProjectId,
-                userId
-            );
+            var canAccess = await _projectRepository.CanAccessProjectAsync(response.ProjectId, userId);
             if (!canAccess)
             {
                 return new ApiResponse<AddTaskItemResponseDto>
@@ -72,7 +70,8 @@ namespace WebApplication1.Service
                     StatusCode = 403,
                     Status = false,
                     Message = "Bạn không có quyền truy cập dự án",
-                    Data = null!
+                    Data = null!,
+                    Errors = new List<string>()
                 };
             }
 
@@ -87,7 +86,8 @@ namespace WebApplication1.Service
                         StatusCode = 404,
                         Status = false,
                         Message = "Task cha không tồn tại",
-                        Data = null!
+                        Data = null!,
+                        Errors = new List<string>()
                     };
                 }
                 //kiểm tra taslk cha phải cùng 1 project
@@ -98,7 +98,8 @@ namespace WebApplication1.Service
                         StatusCode = 400,
                         Status = false,
                         Message = "Task cha không thuộc dự án này",
-                        Data = null!
+                        Data = null!,
+                        Errors = new List<string>()
                     };
                 }
             }
@@ -107,7 +108,7 @@ namespace WebApplication1.Service
             // tạo mới
             var newTaskItem = new TaskItem
             {
-                Title = request.Title,
+                Title = request.Title.Trim(), //trim là khoogn lưu khoản trắng thừa
                 StartDate = request.StartDate,   // DateOnly
                 WorkType = request.WorkType,
                 Degree = request.Degree,
@@ -130,7 +131,8 @@ namespace WebApplication1.Service
                     Status = response.StatusTask,
                     Degree = newTaskItem.Degree,
                     ParentId = newTaskItem.ParentId
-                }
+                },
+                Errors = new List<string>()
             };
         }
 
@@ -400,45 +402,13 @@ namespace WebApplication1.Service
             }
 
             var taskItems = new List<TaskItem> { taskItem };
-            var descendants = await _taskItemRepositories.GetDescendantTaskItemsAsync(taskItemId);
+            var descendants = await _taskItemRepositories.GetDescendantTaskItemsAsync(
+                taskItemId,
+                taskItem.Status.ProjectId
+            );
             taskItems.AddRange(descendants);
-
-            // Lấy danh sách file đính kèm của Task
-            var attachments = new List<TaskAttachment>();
-
-            for (int i = 0; i < taskItems.Count; i++)
-            {
-                var taskAttachments = await _taskAttachmentRepository.GetTaskAttachmentsAsync(taskItems[i].Id);
-                attachments.AddRange(taskAttachments);
-            }
-            // Đường dẫn thư mục lưu file
-            var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
-            try
-            {
-                // Duyệt qua từng file đính kèm
-                foreach (var attachment in attachments)
-                {
-                    // Lấy đường dẫn file
-                    var filePath = Path.Combine(directory, Path.GetFileName(attachment.StoredFileName));
-                    // Kiểm tra file có tồn tại không
-                    if (System.IO.File.Exists(filePath))
-                    {
-                        // Xóa file
-                        System.IO.File.Delete(filePath);
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                return new ApiResponse<bool>
-                {
-                    StatusCode = 500,
-                    Status = false,
-                    Message = "Không thể xóa file đính kèm.",
-                    Data = false
-                };
-            }
-            //Xóa công việc
+            var taskItemIds = taskItems.Select(t => t.Id).ToList();
+            await _taskAttachmentRepository.SoftDeleteAttachmentsByTaskItemIdsAsync(taskItemIds);
             await _taskItemRepositories.DeleteTaskItemReposity(taskItems);
 
             return new ApiResponse<bool>

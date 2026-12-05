@@ -15,7 +15,7 @@ namespace WebApplication1.Repositories
 
         public Task<User?> GetUserByEmailAsync(string email)
         {
-            return _dbContext.Users.FirstOrDefaultAsync(u => u.Email == email);
+            return _dbContext.Users.FirstOrDefaultAsync(u => u.Email.Trim().ToLower() == email);
         }
 
         public async Task<List<User>> GetProjectUsersAsync(int projectId)
