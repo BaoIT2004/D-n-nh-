@@ -47,9 +47,9 @@ namespace WebApplication1.Service
                     Errors = errors
                 };
             }
-
+            var email = request.Email.Trim().ToLowerInvariant();
             // 2. Tìm user theo email thông qua Repository
-            var user = await _userRepository.GetByEmailAsync(request.Email);
+            var user = await _userRepository.GetByEmailAsync(email);
 
             // 3. Kiểm tra sự tồn tại của user và xác thực mật khẩu
             if (user == null || !_passwordService.VerifyPassword(request.Password, user.passWord))
@@ -112,8 +112,9 @@ namespace WebApplication1.Service
                 };
             }
 
+            var email = request.Email.Trim().ToLowerInvariant();
             //2. Kiểm Email đã tồn tại chưa
-            var existingUser = await _userRepository.GetByEmailAsync(request.Email);
+            var existingUser = await _userRepository.GetByEmailAsync(email);
             if (existingUser != null)
             {
                 return new ApiResponse<RegisterResponseDto>
@@ -129,8 +130,8 @@ namespace WebApplication1.Service
             //3.Lưu người dùng
             var newUser = new User
             {
-                Name = request.Name,
-                Email = request.Email,
+                Name = request.Name.Trim(),
+                Email = email,
                 passWord = _passwordService.HashPassword(request.Password)
             };
 
@@ -167,8 +168,21 @@ namespace WebApplication1.Service
                 };
             }
 
+            if (string.IsNullOrWhiteSpace(request.Name) || string.IsNullOrWhiteSpace(request.Email))
+            {
+                return new ApiResponse<UpdateUserResponseDto>
+                {
+                    StatusCode = StatusCodes.Status400BadRequest,
+                    Status = false,
+                    Message = "Tên và email không được để trống",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            var email = request.Email.Trim().ToLowerInvariant();
             //Kiểm tra email có trùng hay không
-            var emailUser = await _userRepository.GetByEmailAsync(request.Email);
+            var emailUser = await _userRepository.GetByEmailAsync(email);
             if (emailUser != null && emailUser.Id != userId)
             {
                 return new ApiResponse<UpdateUserResponseDto>
@@ -181,8 +195,8 @@ namespace WebApplication1.Service
                 };
             }
 
-            user.Name = request.Name;
-            user.Email = request.Email;
+            user.Name = request.Name.Trim();
+            user.Email = email;
             await _userRepository.UpdateUserAsync(user);
             return new ApiResponse<UpdateUserResponseDto>
             {
