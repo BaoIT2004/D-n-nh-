@@ -89,7 +89,8 @@ namespace WebApplication1.Services
             var members = new ProjectManger
             {
                 ProjectId = projectId,
-                UserId = user.Id
+                UserId = user.Id,
+                Role = "Viewer"
             };
 
             await _projectMemberRepository.AddMemberAsync(members);
@@ -104,7 +105,7 @@ namespace WebApplication1.Services
                     Id = members.Id,
                     ProjectId = members.ProjectId,
                     UserId = members.UserId,
-                    UserName = user.Name
+                    UserName = user.Name,
                 },
                 Errors = new List<string>()
             };
@@ -161,6 +162,7 @@ namespace WebApplication1.Services
                 {
                     Id = u.Id,
                     Email = u.Email,
+                    Role = u.Role
                 }).ToList()
             };
         }

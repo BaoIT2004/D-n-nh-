@@ -421,25 +421,32 @@ function BoardPage() {
                 </p>
               </div>
 
-              {currentProject && currentProject.status !== "private" && (
-                <div>
-                  <input
-                    type="text"
-                    placeholder="Tìm kiếm email"
-                    className="text-sm border border-gray-400 w-55 h-9 pl-1 rounded-md"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)} // nhập nội dung hiện tại
-                  />
-                  <button
-                    type="button"
-                    disabled={isAddingMember}
-                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 ml-2"
-                    onClick={handAddMember}
-                  >
-                    {isAddingMember ? "Đang gửi..." : "Thêm"}
-                  </button>
-                </div>
-              )}
+              <div className="flex gap-2">
+                {currentProject && currentProject.status !== "private" && (
+                  <div>
+                    <input
+                      type="text"
+                      placeholder="Tìm kiếm email"
+                      className="text-sm border border-gray-400 w-55 h-9 pl-1 rounded-md"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)} // nhập nội dung hiện tại
+                    />
+                    <button
+                      type="button"
+                      disabled={isAddingMember}
+                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 ml-2"
+                      onClick={handAddMember}
+                    >
+                      {isAddingMember ? "Đang gửi..." : "Thêm"}
+                    </button>
+                  </div>
+                )}
+
+                <button>Danh sách thành viên trong dự án</button>
+                <button>
+                  List (trang này hiển thị toàn bộ danh sách các công việc)
+                </button>
+              </div>
 
               {/* tạo đưởng kẻ ngang */}
               <hr className="border-t border-gray-300 -mx-6 my-5" />
