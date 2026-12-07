@@ -111,10 +111,6 @@ namespace WebApplication1.Services
             };
         }
 
-
-
-
-
         public async Task<ApiResponse<List<GetMemberResponseDTo>>> GetMemberAsync(int projectId, int userId)
         {
             var project = await _projectRepository.GetProjectByIdAsync(projectId);
@@ -243,5 +239,66 @@ namespace WebApplication1.Services
             };
         }
 
+        // Xóa thành viên dự án
+        public async Task<ApiResponse<object>> DeleteMemberAsync(
+            int projectId,
+            int memberId,
+            int userId)
+        {
+            // Kiểm tra dự án
+            var project = await _projectRepository.GetProjectByIdAsync(projectId);
+
+            if (project == null)
+            {
+                return new ApiResponse<object>
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Status = false,
+                    Message = "Không tìm thấy dự án",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            // Kiểm tra quyền chủ dự án
+            if (project.UserId != userId)
+            {
+                return new ApiResponse<object>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Chỉ chủ dự án mới được xóa thành viên",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            // Tìm thành viên trong dự án
+            var member = await _projectMemberRepository.GetMemberByIdAsync(projectId, memberId);
+
+            if (member == null)
+            {
+                return new ApiResponse<object>
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Status = false,
+                    Message = "Không tìm thấy thành viên trong dự án",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            // Xóa thành viên
+            await _projectMemberRepository.DeleteMemberAsync(member);
+
+            return new ApiResponse<object>
+            {
+                StatusCode = StatusCodes.Status200OK,
+                Status = true,
+                Message = "Xóa thành viên thành công",
+                Data = null!,
+                Errors = new List<string>()
+            };
+        }
     }
 }

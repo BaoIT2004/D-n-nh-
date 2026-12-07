@@ -24,3 +24,15 @@ export const UpdateMemberRole = (
     },
   );
 };
+
+export const DeleteMember = (
+  projectId: number,
+  memberId: number,
+): Promise<ServiceResult<null>> => {
+  return apiRequest<null>(
+    `/api/ProjectMembers/${projectId}/members/${memberId}`,
+    {
+      method: "DELETE",
+    },
+  );
+};

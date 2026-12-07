@@ -2,6 +2,7 @@ import { useParams } from "react-router-dom";
 import useViewMember from "../../hooks/Member/use-view-members";
 import useUpdateMemberRole from "../../hooks/Member/use-update-member-role";
 import toast from "react-hot-toast";
+import useDeleteMember from "../../hooks/Member/use-delete-member";
 
 const roleStyle: Record<string, string> = {
   Owner: "bg-purple-100 text-purple-700",
@@ -41,6 +42,23 @@ export function ProjectMemberList() {
     );
   };
 
+  const deleteMember = useDeleteMember(Number(projectId));
+
+  const handleDelete = (memberId: number) => {
+    if (!window.confirm("Bạn có chắc chắn muốn xóa thành viên này?")) {
+      return;
+    }
+
+    deleteMember.mutate(memberId, {
+      onSuccess: () => {
+        toast.success("Xóa thành viên thành công");
+      },
+      onError: () => {
+        toast.error("Xóa thành viên thất bại");
+      },
+    });
+  };
+
   if (isLoading) return <p>Đang tải...</p>;
   if (error) return <p className="text-red-500">{error.message}</p>;
 
@@ -53,8 +71,9 @@ export function ProjectMemberList() {
       <div className="grid grid-cols-12 gap-4 border-b bg-gray-50 px-3 py-3 text-sm font-semibold text-gray-500">
         <span className="col-span-4">Thành viên</span>
         <span className="col-span-2">Vai trò</span>
-        <span className="col-span-3">Ngày tham gia</span>
-        <span className="col-span-3">Ngày cập nhật</span>
+        <span className="col-span-2">Ngày tham gia</span>
+        <span className="col-span-2">Ngày cập nhật</span>
+        <span className="col-span-2">Thao tác</span>
       </div>
 
       <ul className="divide-y divide-gray-100">
@@ -90,13 +109,24 @@ export function ProjectMemberList() {
               )}
             </div>
 
-            <span className="col-span-3 text-sm text-gray-500">
+            <span className="col-span-2 text-sm text-gray-500">
               {fmt(m.createAt)}
             </span>
 
-            <span className="col-span-3 text-sm text-gray-500">
+            <span className="col-span-2 text-sm text-gray-500">
               {fmt(m.updateAt)}
             </span>
+            <div className="col-span-2">
+              {m.role !== "Owner" && (
+                <button
+                  onClick={() => handleDelete(m.id)}
+                  disabled={deleteMember.isPending}
+                  className="rounded px-3 py-1 text-sm text-red-600 hover:bg-red-50 disabled:opacity-50"
+                >
+                  Xóa
+                </button>
+              )}
+            </div>
           </li>
         ))}
       </ul>

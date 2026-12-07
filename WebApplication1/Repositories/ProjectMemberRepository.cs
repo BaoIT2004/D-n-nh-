@@ -31,7 +31,7 @@ namespace WebApplication1.Repositories
                 Role = "Owner"
             }).ToListAsync();
             var members = await _dbContext.ProjectMembers
-            .Where(x => x.ProjectId == projectId && x.User != null)
+            .Where(x => x.ProjectId == projectId && x.User != null && !x.DelFlag)
             .Select(pm => new GetMemberResponseDTo
             {
                 Id = pm.User.Id,
@@ -45,7 +45,7 @@ namespace WebApplication1.Repositories
 
         public Task<bool> IsMemberAsync(int projectId, int userId)
         {
-            return _dbContext.ProjectMembers.AnyAsync(member => member.ProjectId == projectId && member.UserId == userId);
+            return _dbContext.ProjectMembers.AnyAsync(member => member.ProjectId == projectId && member.UserId == userId && !member.DelFlag);
         }
 
         public async Task<ProjectManger> AddMemberAsync(ProjectManger member)
@@ -57,12 +57,18 @@ namespace WebApplication1.Repositories
 
         public async Task<ProjectManger?> GetMemberByIdAsync(int projectId, int userId)
         {
-            return await _dbContext.ProjectMembers.FirstOrDefaultAsync(p => p.ProjectId == projectId && p.UserId == userId);
+            return await _dbContext.ProjectMembers.FirstOrDefaultAsync(p => p.ProjectId == projectId && p.UserId == userId && !p.DelFlag);
         }
 
         public async Task UpdateMemberAsync(ProjectManger member)
         {
             _dbContext.ProjectMembers.Update(member);
+            await _dbContext.SaveChangesAsync();
+        }
+
+        public async Task DeleteMemberAsync(ProjectManger member)
+        {
+            member.DelFlag = true;
             await _dbContext.SaveChangesAsync();
         }
     }
