@@ -113,6 +113,8 @@ namespace WebApplication1.Services
 
 
 
+
+
         public async Task<ApiResponse<List<GetMemberResponseDTo>>> GetMemberAsync(int projectId, int userId)
         {
             var project = await _projectRepository.GetProjectByIdAsync(projectId);
@@ -162,8 +164,82 @@ namespace WebApplication1.Services
                 {
                     Id = u.Id,
                     Email = u.Email,
-                    Role = u.Role
+                    Role = u.Role,
+                    CreateAt = u.CreateAt,
+                    UpdateAt = u.UpdateAt
                 }).ToList()
+            };
+        }
+
+
+        public async Task<ApiResponse<UpdateMemberRoleResponseDto>> UpdateMemberRoleAsync(int projectId, int memberId, int userId, UpdateMemberRoleRequestDto request)
+        {
+            var project = await _projectRepository.GetProjectByIdAsync(projectId);
+            Console.WriteLine($"Project: {project?.Id}");
+            if (project == null)
+            {
+                return new ApiResponse<UpdateMemberRoleResponseDto>
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Status = false,
+                    Message = "Không tìm thấy project",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+            if (project.UserId != userId)
+            {
+                return new ApiResponse<UpdateMemberRoleResponseDto>
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Status = false,
+                    Message = "Phải là chủ dự án mới giao quyền thành viên",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            var member = await _projectMemberRepository.GetMemberByIdAsync(projectId, memberId);
+            Console.WriteLine($"Member: {member?.Id}");
+            if (member == null)
+            {
+                return new ApiResponse<UpdateMemberRoleResponseDto>
+                {
+                    StatusCode = StatusCodes.Status404NotFound,
+                    Status = false,
+                    Message = "không tìm thấy thành viên trong dựa án",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
+            //cập nhaajrt role
+            if (request.Role != "Editor" && request.Role != "Viewer")
+            {
+                return new ApiResponse<UpdateMemberRoleResponseDto>
+                {
+                    StatusCode = 400,
+                    Status = false,
+                    Message = "Role không hợp lệ",
+                    Data = null!,
+                    Errors = new List<string> { "Chỉ chấp nhận Editor hoặc Viewer" }
+                };
+            }
+
+            //cập nhật role
+            member.Role = request.Role;
+
+            await _projectMemberRepository.UpdateMemberAsync(member);
+            return new ApiResponse<UpdateMemberRoleResponseDto>
+            {
+                StatusCode = StatusCodes.Status200OK,
+                Status = true,
+                Message = "Cập nhật Role thành công",
+                Data = new UpdateMemberRoleResponseDto
+                {
+                    Role = member.Role,
+                },
+                Errors = new List<string>()
             };
         }
 

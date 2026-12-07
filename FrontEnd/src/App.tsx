@@ -6,6 +6,7 @@ import BoardPage from "./components/Project/AddStatusTask";
 import { useCurrentUser } from "./hooks/projects/use-projects";
 import TaskDetailModal from "./components/TaskDetailModal/TaskDetailModal";
 import ProjectInvitationNotification from "./components/Member/ProjectInvitationNotification";
+import ProjectMemberList from "./components/Member/ProjectMemberList";
 function App() {
   const { data: user, isLoading } = useCurrentUser();
   const isAuthenticated = user !== undefined;
@@ -28,6 +29,7 @@ function App() {
       />
       <Route path="/task-detail-modal/:id" element={<TaskDetailModal />} />
       <Route path="/invitations" element={<ProjectInvitationNotification />} />
+      <Route path="/:projectId/members" element={<ProjectMemberList />} />
     </Routes>
   );
 }

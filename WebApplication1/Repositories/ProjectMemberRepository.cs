@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration.UserSecrets;
 using WebApplication1.Data;
 using WebApplication1.DTOs.Member;
 using WebApplication1.Models;
@@ -35,7 +36,9 @@ namespace WebApplication1.Repositories
             {
                 Id = pm.User.Id,
                 Email = pm.User.Email,
-                Role = pm.Role
+                Role = pm.Role,
+                CreateAt = pm.CreatedAt,
+                UpdateAt = pm.UpdatedAt
             }).ToListAsync();
             return owners.Concat(members).DistinctBy(u => u.Id).ToList(); //DistinctBy loại bỏ trùng theo Id (phòng trường hợp chủ project cũng nằm trong bảng thành viên).
         }
@@ -50,6 +53,17 @@ namespace WebApplication1.Repositories
             await _dbContext.ProjectMembers.AddAsync(member);
             await _dbContext.SaveChangesAsync();
             return member;
+        }
+
+        public async Task<ProjectManger?> GetMemberByIdAsync(int projectId, int userId)
+        {
+            return await _dbContext.ProjectMembers.FirstOrDefaultAsync(p => p.ProjectId == projectId && p.UserId == userId);
+        }
+
+        public async Task UpdateMemberAsync(ProjectManger member)
+        {
+            _dbContext.ProjectMembers.Update(member);
+            await _dbContext.SaveChangesAsync();
         }
     }
 }

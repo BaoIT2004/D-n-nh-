@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import Search from "../Home/Search";
 import SidebarLeft from "../Home/SidebarLeft";
 import AddProject from "./AddProject";
@@ -396,6 +396,8 @@ function BoardPage() {
     }
   }
 
+  const navigate = useNavigate();
+
   return (
     <nav>
       <div className="home">
@@ -442,8 +444,13 @@ function BoardPage() {
                   </div>
                 )}
 
-                <button>Danh sách thành viên trong dự án</button>
-                <button>
+                <button
+                  className="rounded-lg border border-emerald-600 px-4 py-2 text-sm font-medium text-emerald-600 transition hover:bg-indigo-50"
+                  onClick={() => navigate(`/${projectId}/members`)}
+                >
+                  Danh sách thành viên trong dự án
+                </button>
+                <button className="rounded-lg border border-indigo-600 px-4 py-2 text-sm font-medium text-indigo-600 transition hover:bg-indigo-50">
                   List (trang này hiển thị toàn bộ danh sách các công việc)
                 </button>
               </div>
