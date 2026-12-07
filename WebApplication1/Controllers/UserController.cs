@@ -70,7 +70,8 @@ namespace WebApplication1.Controllers
         [Authorize]
         public async Task<IActionResult> UpdateUser(UpdateUserRequestDTo request)
         {
-            var response = await _userService.UpdateUser(request);
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _userService.UpdateUser(request, userId);
             return StatusCode(response.StatusCode, response);
         }
 

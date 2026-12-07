@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 import toast from "react-hot-toast";
@@ -9,7 +9,6 @@ import { RiTaskLine } from "react-icons/ri";
 import { IoIosArrowDown } from "react-icons/io";
 import { LuPencilLine } from "react-icons/lu";
 import { LiaEllipsisHSolid } from "react-icons/lia";
-import type { ReactNode } from "react";
 import { useTaskItems } from "../../hooks/tasks/use-task-items";
 import {
   useCreateTaskItem,
@@ -67,11 +66,15 @@ function AddStatusItem({
   const [board, setBoard] = useState(false);
   const [taskItemId, setTaskItemId] = useState<number | null>(null); // tạo để nhớ khi sửa useState<number | null>: kiểu của giá trị là number (id của task) hoặc null (không sửa task nào).
   const [showSetting, setShowSetting] = useState<number | null>(null);
-  const { mutate: createTaskItem } = useCreateTaskItem();
-  const { mutate: updateTaskItem } = useUpdateTaskItem();
+  const { mutate: createTaskItem, isPending: isCreatingTask } =
+    useCreateTaskItem();
+  const { mutate: updateTaskItem, isPending: isUpdatingTask } =
+    useUpdateTaskItem();
   const navigate = useNavigate();
   const [showDelete, setShowDelete] = useState(false);
   const [deleteTaskId, setDeleteTaskId] = useState<number | null>(null);
+  const taskActionRef = useRef(false);
+  const isSavingTask = isCreatingTask || isUpdatingTask;
 
   function toDateOnly(date: Date) {
     const year = String(date.getFullYear()).padStart(4, "0");
@@ -82,11 +85,13 @@ function AddStatusItem({
 
   //THÊM
   function handleAdd() {
+    if (taskActionRef.current || isSavingTask) return;
     if (!title.trim() || !startDate) {
       toast.error("Không được để trống trường");
       return;
     }
 
+    taskActionRef.current = true;
     createTaskItem(
       {
         title,
@@ -107,15 +112,20 @@ function AddStatusItem({
         onError: (Error) => {
           toast.error(Error.message);
         },
+        onSettled: () => {
+          taskActionRef.current = false;
+        },
       },
     );
   }
 
   //Cập nhật dự án
   function updateProject() {
+    if (taskActionRef.current || isSavingTask) return;
     if (!title.trim() || !startDate || taskItemId === null) {
       return;
     }
+    taskActionRef.current = true;
     updateTaskItem(
       {
         title,
@@ -137,6 +147,9 @@ function AddStatusItem({
         },
         onError: (Error) => {
           toast.error(Error.message);
+        },
+        onSettled: () => {
+          taskActionRef.current = false;
         },
       },
     );
@@ -359,12 +372,13 @@ function AddStatusItem({
             </select>
             <button
               type="button"
+              disabled={isSavingTask}
               onClick={taskItemId !== null ? updateProject : handleAdd}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-gray-100 text-xs text-gray-500 hover:bg-green-200"
-              aria-label="Thêm task"
-              title="Thêm task"
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded bg-gray-100 text-xs text-gray-500 hover:bg-green-200 disabled:cursor-not-allowed disabled:opacity-50"
+              aria-label={isSavingTask ? "Đang lưu task" : "Lưu task"}
+              title={isSavingTask ? "Đang lưu task" : "Lưu task"}
             >
-              ↵
+              {isSavingTask ? "..." : "↵"}
             </button>
           </div>
         </div>

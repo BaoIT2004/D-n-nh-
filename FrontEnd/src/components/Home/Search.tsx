@@ -2,29 +2,33 @@ import { useNavigate } from "react-router-dom";
 import { PiCodesandboxLogoDuotone } from "react-icons/pi";
 import { IoMdHelpCircleOutline } from "react-icons/io";
 import { logoutUser } from "../../services/UserService";
-import { getCurrentUser } from "../../services/authService";
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
+import { useCurrentUser } from "../../hooks/projects/use-projects";
 
 function Search() {
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const [email, setEmail] = useState<string | null>(null); // email có thể chỉ là chuỗi hoắc null
-
-  useEffect(() => {
-    getCurrentUser().then((res) => {
-      if (res.success) {
-        setEmail(res.data.email);
-      }
-    });
-  }, []);
+  const { data: user } = useCurrentUser();
+  const email = user?.email ?? null;
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const loggingOutRef = useRef(false);
 
   const handleLogout = async () => {
-    const result = await logoutUser();
-    if (!result.success) {
-      alert(result.message);
-      return;
+    if (loggingOutRef.current) return;
+    loggingOutRef.current = true;
+    setIsLoggingOut(true);
+
+    try {
+      const result = await logoutUser();
+      if (!result.success) {
+        alert(result.message);
+        return;
+      }
+      navigate("/login");
+    } finally {
+      loggingOutRef.current = false;
+      setIsLoggingOut(false);
     }
-    navigate("/login");
   };
 
   return (
@@ -58,10 +62,12 @@ function Search() {
             {open && (
               <div className="absolute right-0 top-full mt-2 w-40 bg-white border border-gray-200 rounded-lg shadow-lg z-50 p-1">
                 <button
+                  type="button"
+                  disabled={isLoggingOut}
                   onClick={handleLogout}
-                  className="flex h-7 w-full cursor-pointer items-center justify-center rounded-lg bg-[#1F2937] px-5 py-2.5 text-sm text-white hover:bg-red-50 transition"
+                  className="flex h-7 w-full cursor-pointer items-center justify-center rounded-lg bg-[#1F2937] px-5 py-2.5 text-sm text-white hover:bg-red-50 transition disabled:cursor-not-allowed disabled:opacity-60"
                 >
-                  Đăng xuất
+                  {isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất"}
                 </button>
               </div>
             )}
