@@ -2,8 +2,9 @@ import { useNavigate } from "react-router-dom";
 import { PiCodesandboxLogoDuotone } from "react-icons/pi";
 import { IoMdHelpCircleOutline } from "react-icons/io";
 import { logoutUser } from "../../services/UserService";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCurrentUser } from "../../hooks/projects/use-projects";
+import { useSearch } from "../../hooks/Search/use-search";
 
 function Search() {
   const [open, setOpen] = useState(false);
@@ -30,6 +31,17 @@ function Search() {
       setIsLoggingOut(false);
     }
   };
+  const [keyword, setKeyword] = useState("");
+  const [debouncedKeyword, setDebouncedKeyword] = useState("");
+  const { data: results, isLoading, isError } = useSearch(debouncedKeyword);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setDebouncedKeyword(keyword.trim());
+    }, 400);
+
+    return () => window.clearTimeout(timeout);
+  }, [keyword]);
 
   return (
     <div className="relative flex w-full items-center justify-center gap-5">
@@ -37,11 +49,32 @@ function Search() {
         <PiCodesandboxLogoDuotone />
       </div>
 
-      <input
-        type="text"
-        placeholder="Tìm kiếm"
-        className="box-border h-6.25 w-125 rounded-lg border border-[#1F2937] px-5 text-[15px] leading-[normal]"
-      />
+      <div className="relative">
+        <input
+          type="text"
+          value={keyword}
+          onChange={(e) => setKeyword(e.target.value)}
+          placeholder="Tìm kiếm"
+          className="box-border h-6.25 w-125 rounded-lg border border-[#1F2937] px-5 text-[15px] leading-[normal]"
+        />
+
+        {debouncedKeyword && (
+          <div className="absolute left-0 top-full z-50 mt-2 w-full rounded-lg border border-gray-200 bg-white p-1 shadow-lg">
+            {isLoading && <p className="p-2 text-sm text-gray-500">Đang tìm</p>}
+            {isError && (
+              <p className="p-2 text-sm text-red-500">Có lỗi xảy ra</p>
+            )}
+            {results?.length === 0 && (
+              <p className="p-2 text-sm text-gray-500">Không có kết quả</p>
+            )}
+            {results?.map((p) => (
+              <div className="cursor-pointer rounded-lg p-2 text-sm hover:bg-gray-100">
+                {p.nameProject}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       <div className="flex items-center">
         <IoMdHelpCircleOutline
