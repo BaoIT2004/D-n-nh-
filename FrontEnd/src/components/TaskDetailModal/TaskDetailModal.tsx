@@ -586,22 +586,21 @@ export default function TaskDetailModal() {
 
           {/* cột phải */}
           <aside className="bg-gray-50/60 p-6">
-            <section>
-              <ul className="space-y-1">
-                <select
-                  value={task.statusId}
-                  disabled={isUpdatingTask}
-                  onChange={(e) => {
-                    handleStatusChange(Number(e.target.value));
-                  }}
-                >
-                  {statusTasks.map((status) => (
-                    <option key={status.id} value={status.id}>
-                      {status.status}
-                    </option>
-                  ))}
-                </select>
-              </ul>
+            <section className="mb-4 ml-42">
+              <select
+                value={task.statusId}
+                disabled={isUpdatingTask}
+                onChange={(e) => {
+                  handleStatusChange(Number(e.target.value));
+                }}
+                className="h-9 rounded-md bg-gray-50 px-3 text-sm font-semibold appearance-none border border-gray-300 text-center cursor-pointergit add ."
+              >
+                {statusTasks.map((status) => (
+                  <option key={status.id} value={status.id}>
+                    {status.status}
+                  </option>
+                ))}
+              </select>
             </section>
 
             <div className="overflow-hidden rounded-xl border border-slate-300 bg-white text-sm shadow-sm">
