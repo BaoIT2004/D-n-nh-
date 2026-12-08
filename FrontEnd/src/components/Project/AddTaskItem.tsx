@@ -364,7 +364,7 @@ function AddStatusItem({
             <select
               value={degree}
               onChange={(e) => setDegree(e.target.value)}
-              className="h-8 rounded bg-gray-100 px-2 text-xs outline-none hover:bg-blue-100"
+              className="h-8 min-w-0 flex-1git rounded bg-gray-100 px-2 text-xs outline-none hover:bg-blue-100"
             >
               <option value="Thấp">Thấp</option>
               <option value="Trung bình">Trung bình</option>
