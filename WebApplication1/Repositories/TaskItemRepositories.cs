@@ -21,15 +21,8 @@ namespace WebApplication1.Repositories
 
         public async Task AddTaskItem(TaskItem taskItem)
         {
-            try
-            {
-                await _dbcontext.TaskItem.AddAsync(taskItem);
-                await _dbcontext.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Lỗi: ", ex);
-            }
+            await _dbcontext.TaskItem.AddAsync(taskItem);
+            await _dbcontext.SaveChangesAsync();
         }
 
         public async Task<List<TaskItem>> GetAllTaskItemAsync(int statusId)
@@ -65,35 +58,33 @@ namespace WebApplication1.Repositories
         }
 
         // lấy toàn bộ task con
-
-
-        public async Task<List<TaskItem>> GetDescendantTaskItemsAsync(int rootTaskItemId)
+        public async Task<List<TaskItem>> GetDescendantTaskItemsAsync(int rootTaskItemId, int projectId)
         {
+            var allTasks = await _dbcontext.TaskItem
+                .Where(t => t.ParentId.HasValue && t.Status!.ProjectId == projectId)
+                .ToListAsync();
+            // Gom nhóm theo ParentId: mỗi cha -> danh sách con
+            var childrenByParent = allTasks.ToLookup(t => t.ParentId!.Value);
+
             var result = new List<TaskItem>();  // tạo danh sách kết quả
             var visited = new HashSet<int> { rootTaskItemId };
-            var parentIds = new List<int> { rootTaskItemId }; //Lưu ID Task cha ban đầu
-
-            while (parentIds.Count > 0)
+            var queue = new Queue<int>();
+            queue.Enqueue(rootTaskItemId);
+            while (queue.Count > 0)
             {
-                var children = await _dbcontext.TaskItem.Where(t => t.ParentId.HasValue && //Kiểm tra Task có ID cha hay không
-                parentIds.Contains(t.ParentId.Value))//Kiểm tra ID cha của Task có nằm trong danh sách parentIds không.
-                .ToListAsync(); //Thực hiện truy vấn Database và lấy danh sách Task tìm được.
+                var parentId = queue.Dequeue();
 
-                var nextLevel = children
-                .Where(task => visited.Add(task.Id))
-                .ToList();
-
-                if (nextLevel.Count == 0) //Kiểm tra không còn Task con
+                foreach (var child in childrenByParent[parentId])
                 {
-                    break;
+                    if (visited.Add(child.Id)) // tránh vòng lặp vô hạn
+                    {
+                        result.Add(child);
+                        queue.Enqueue(child.Id);
+                    }
                 }
-
-                result.AddRange(nextLevel); //Thêm Task con vào kết quả
-                parentIds = nextLevel.Select(t => t.Id).ToList(); //Cập nhật danh sách ID cha
             }
             return result;
         }
-
 
 
         public async Task<TaskItem?> GetTaskItemByStatusIdAsync(int statusId)

@@ -1,6 +1,8 @@
 
 using Microsoft.AspNetCore.StaticFiles;
+using WebApplication1.Constants;
 using WebApplication1.DTOs.ApiResponse;
+using WebApplication1.DTOs.StatusTask;
 using WebApplication1.DTOs.TaskItem;
 using WebApplication1.Models;
 using WebApplication1.Repositories;
@@ -62,6 +64,19 @@ namespace WebApplication1.Services
                     Message = "Bạn không có quyền truy cập task này",
                     Data = null!,
                     Errors = new List<string> { "Bạn không có quyền truy cập task này" }
+                };
+            }
+
+            var RoleUser = await _projectRepository.GetUserRoleAsync(task.Status.ProjectId, userId);
+            if (RoleUser == MemberRoles.Viewer)
+            {
+                return new ApiResponse<TaskAttachmentResponseDto>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Viewer chỉ được xem, không thể thêm file tài liệu này",
+                    Data = null!,
+                    Errors = new List<string>()
                 };
             }
 
@@ -283,36 +298,46 @@ namespace WebApplication1.Services
                     Errors = new List<string>()
                 };
             }
-            //note:
-            // environment.ContentRootPath: đường dẫn thư mục gốc của project backend.
-            // "App_Data": thư mục chứa dữ liệu của ứng dụng.
-            // "TaskAttachments": thư mục chứa các file đính kèm của TaskItem.
-            var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
 
-            // attachment.StoredFileName Là tên file được lưu trong database.
-            // Path.GetFileName() Lấy riêng tên file, bỏ phần đường dẫn nếu có.
-
-            var filePath = Path.Combine(directory, Path.GetFileName(attachment.StoredFileName));
-
-            try
+            var RoleUser = await _projectRepository.GetUserRoleAsync(task.Status.ProjectId, userId);
+            if (RoleUser == MemberRoles.Viewer)
             {
-                if (File.Exists(filePath)) // File.Exists hàm có sẵn trogn C# kiểm tra xem có file hay không
-                {
-                    File.Delete(filePath);
-                }
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "Không xóa được file {FilePath}", filePath);
                 return new ApiResponse<bool>
                 {
-                    StatusCode = StatusCodes.Status500InternalServerError,
+                    StatusCode = StatusCodes.Status403Forbidden,
                     Status = false,
-                    Message = "Không thể xóa file trên máy chủ. Vui lòng thử lại.",
+                    Message = "Viewer chỉ được xem, không thể thêm file tài liệu này",
                     Data = false,
-                    Errors = new List<string> { "Lỗi xóa file vật lý" }
+                    Errors = new List<string>()
                 };
             }
+            // //note:
+            // // environment.ContentRootPath: đường dẫn thư mục gốc của project backend.
+            // // "App_Data": thư mục chứa dữ liệu của ứng dụng.
+            // // "TaskAttachments": thư mục chứa các file đính kèm của TaskItem.
+            // var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
+            // // attachment.StoredFileName Là tên file được lưu trong database.
+            // // Path.GetFileName() Lấy riêng tên file, bỏ phần đường dẫn nếu có.
+            // var filePath = Path.Combine(directory, Path.GetFileName(attachment.StoredFileName));
+            // try
+            // {
+            //     if (File.Exists(filePath)) // File.Exists hàm có sẵn trogn C# kiểm tra xem có file hay không
+            //     {
+            //         File.Delete(filePath);
+            //     }
+            // }
+            // catch (Exception ex)
+            // {
+            //     _logger.LogError(ex, "Không xóa được file {FilePath}", filePath);
+            //     return new ApiResponse<bool>
+            //     {
+            //         StatusCode = StatusCodes.Status500InternalServerError,
+            //         Status = false,
+            //         Message = "Không thể xóa file trên máy chủ. Vui lòng thử lại.",
+            //         Data = false,
+            //         Errors = new List<string> { "Lỗi xóa file vật lý" }
+            //     };
+            // }
 
             //B2: Xóa dữ liệu trong Database
             try
@@ -327,7 +352,7 @@ namespace WebApplication1.Services
                 {
                     StatusCode = StatusCodes.Status500InternalServerError,
                     Status = false,
-                    Message = "File đã xóa nhưng không thể xóa thông tin trong Database. Vui lòng thử lại.",
+                    Message = "Không thể xóa mềm thông tin file trong Database. Vui lòng thử lại.",
                     Data = false
                 };
             }
