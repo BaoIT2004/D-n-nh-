@@ -16,7 +16,7 @@ namespace WebApplication1.Repositories
         //Lấy dữ liệu → thường trả về Task<User?>, vì có dữ liệu cần nhận.
         public Task<User?> GetByEmailAsync(string email)
         {
-            return _dbContext.Users.FirstOrDefaultAsync(user => user.Email == email);
+            return _dbContext.Users.FirstOrDefaultAsync(user => user.Email.Trim().ToLower() == email);
         }
 
         //Thêm, sửa, xóa → thường trả về Task, nếu không cần nhận lại dữ liệu.

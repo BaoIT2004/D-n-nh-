@@ -129,6 +129,10 @@ namespace WebApplication1.Migrations
                     b.Property<int>("ProjectId")
                         .HasColumnType("integer");
 
+                    b.Property<string>("Role")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<DateTime?>("UpdatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -193,6 +197,15 @@ namespace WebApplication1.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CreatedId")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("DelFlag")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("FileName")
                         .IsRequired()
                         .HasColumnType("text");
@@ -202,6 +215,12 @@ namespace WebApplication1.Migrations
                         .HasColumnType("text");
 
                     b.Property<int>("TaskItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("UpdatedId")
                         .HasColumnType("integer");
 
                     b.Property<DateTimeOffset>("UploadedAt")

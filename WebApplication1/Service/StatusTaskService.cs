@@ -1,7 +1,9 @@
 
 using Microsoft.AspNetCore.Mvc;
+using WebApplication1.Constants;
 using WebApplication1.DTOs.ApiResponse;
 using WebApplication1.DTOs.StatusTask;
+using WebApplication1.DTOs.TaskItem;
 using WebApplication1.Models;
 using WebApplication1.Repositories;
 
@@ -65,6 +67,20 @@ namespace WebApplication1.Services
                     Status = false,
                     Message = "Bạn không thể truy cập dự án",
                     Data = null!
+                };
+            }
+
+
+            var RoleUser = await _projectRepository.GetUserRoleAsync(request.ProjectId, userId);
+            if (RoleUser == MemberRoles.Viewer)
+            {
+                return new ApiResponse<StatusTaskResponseDto>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Viewer chỉ được xem, không thể thêm công việc",
+                    Data = null!,
+                    Errors = new List<string>()
                 };
             }
 

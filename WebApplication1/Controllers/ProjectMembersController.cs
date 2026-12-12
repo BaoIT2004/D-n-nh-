@@ -38,5 +38,31 @@ namespace WebApplication1.Controllers
             var response = await _projectMemberService.GetMemberAsync(projectId, userId);
             return StatusCode(response.StatusCode, response);
         }
+
+        //cập nhật thành viên dự án
+        [HttpPut("{projectId}/members/{memberId}/role")]
+        [Authorize]
+        public async Task<IActionResult> UpdateMemberRole(int projectId, int memberId, [FromBody] UpdateMemberRoleRequestDto request)
+        {
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var response = await _projectMemberService.UpdateMemberRoleAsync(projectId, memberId, userId, request);
+
+            return StatusCode(response.StatusCode, response);
+        }
+
+        // Xóa thành viên dự án
+        [HttpDelete("{projectId}/members/{memberId}")]
+        [Authorize]
+        public async Task<IActionResult> DeleteMember(int projectId, int memberId)
+        {
+            int userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+
+            var response = await _projectMemberService.DeleteMemberAsync(
+                projectId, memberId, userId
+            );
+
+            return StatusCode(response.StatusCode, response);
+        }
     }
 }
