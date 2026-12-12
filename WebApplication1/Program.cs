@@ -80,6 +80,12 @@ builder.Services.AddDbContext<ApplicationContext>(
 );
 
 var app = builder.Build();
+
+using(var scope = app.Services.CreateScope())
+{
+    scope.ServiceProvider.GetRequiredService<ApplicationContext>().Database.Migrate();
+}
+
 app.UseMiddleware<RequestCultureMiddleware>();// đầu tiên, để bắt lỗi của mọi thứ phía sau
 //kết nối FE BE
 app.UseCors("AllowReactApp");
