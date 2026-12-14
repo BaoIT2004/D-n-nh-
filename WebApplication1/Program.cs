@@ -51,6 +51,8 @@ builder.Services.AddScoped<TaskItemService>();
 builder.Services.AddScoped<TaskAttachmentRepository>();
 builder.Services.AddScoped<TaskAttachmentService>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+builder.Services.AddScoped<SearchRepository>();
+builder.Services.AddScoped<SearchService>();
 
 builder.Services.AddControllers();
 builder.Services.AddOpenApi();
