@@ -1,123 +1,89 @@
-using System.Reflection.Metadata;
+using System.Security.Claims;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WebApplication1.Data;
-using WebApplication1.DTOs.ApiResponse;
-using WebApplication1.Models;
-
+using WebApplication1.DTOs.TaskItem;
+using WebApplication1.Service;
 namespace WebApplication1.Controllers
 {
-
     [Route("api/[controller]")]
     [ApiController]
-    public class taskItemController : Controller
+    public class TaskItemController : Controller
     {
-        private readonly ApplicationContext dbContext;
+        private readonly TaskItemService _taskItemService;
 
-        public taskItemController(ApplicationContext dbContext)
+        public TaskItemController(TaskItemService taskItemService)
         {
-            this.dbContext = dbContext;
+            _taskItemService = taskItemService;
         }
 
-        //Tạo dự án
-        [HttpPost("addTask")]
-        public IActionResult CreatedAt(taskItem taskItem)
+        //Thêm
+        [HttpPost("{statusId}")]
+        [Authorize]
+        public async Task<IActionResult> AddTaskItem([FromBody] AddTaskItemRequestDto request, int statusId)
         {
-            var task = new taskItem
-            {
-                Title = taskItem.Title,
-                DateTime = taskItem.DateTime,
-                WorkType = taskItem.WorkType,
-                Degree = taskItem.Degree,
-                ProjectId = taskItem.ProjectId
-            };
+            var user = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var result = await _taskItemService.AddTaskItem(request, user, statusId);
+            return StatusCode(result.StatusCode, result);
+        }
 
-            var projectID = dbContext.Projects.Any(x => x.Id == taskItem.ProjectId);
+        //Hiển thị
+        [HttpGet("{statusId}")]
+        [Authorize]
+        public async Task<IActionResult> GetAllTaskItem(int statusId)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _taskItemService.GetAllTaskItem(statusId, userId);
+            return StatusCode(response.StatusCode, response);
+        }
 
-            if (!projectID)
-            {
-                var errorResponse = new ApiResponse<object>
-                {
-                    StatusCode = 400,
-                    Status = false,
-                    Message = "Lỗi không tìm thấy dự án"
-                };
-                return StatusCode(errorResponse.StatusCode, errorResponse);
-            }
+        //Hiển thị chi tiết hơn
+        [HttpGet("detail/{taskItemId}")]
+        [Authorize]
+        public async Task<IActionResult> GetTaskItemById(int taskItemId)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _taskItemService.GetTaskItemByIdAsync(taskItemId, userId);
+            return StatusCode(response.StatusCode, response);
+        }
 
-            dbContext.TaskItem.Add(task);
-            dbContext.SaveChanges();
-
-            var successResponse = new ApiResponse<object>
-            {
-                StatusCode = 201,
-                Status = true,
-                Message = "Tạo task thành công"
-            };
-
-            return StatusCode(successResponse.StatusCode, successResponse);
-
+        //chỉnh sửa
+        [HttpPut("{taskItemId}")]
+        [Authorize]
+        public async Task<IActionResult> UpdateTaskItem(int taskItemId, [FromBody] UpdateTaskItemRequestDto request)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _taskItemService.UpdateTaskItemAsync(request, userId, taskItemId);
+            return StatusCode(response.StatusCode, response);
         }
 
 
-        //Hiển thị dự án
-        [HttpGet]
-        public IActionResult GetAllTask()
+        [HttpPut("assignee/{taskItemId}")]
+        [Authorize]
+        public async Task<IActionResult> UpdateAssignee(int taskItemId, [FromBody] UpdateAssigneeRequestDto request)
         {
-            var task = dbContext.TaskItem.ToList();
-            return Ok(task);
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _taskItemService.UpdateAssigneeAsync(taskItemId, userId, request);
+            return StatusCode(response.StatusCode, response);
         }
 
-        //cập nhật dự án
-        [HttpPost("{id}")]
-        public ActionResult Update(taskItem taskItem, int id)
+        //xóa
+        [HttpDelete("{taskItemId}")]
+        [Authorize]
+        public async Task<IActionResult> DeleteTaskItem(int taskItemId)
         {
-            var data = dbContext.TaskItem.FirstOrDefault(p => p.Id == id);
-
-            if (data == null)
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy dự án."
-                }
-                );
-            }
-
-            data.Title = taskItem.Title;
-            data.DateTime = taskItem.DateTime;
-            data.WorkType = taskItem.WorkType;
-            data.Degree = taskItem.Degree;
-
-            dbContext.SaveChanges();
-            return Ok(new
-            {
-                message = "cập nhật thành công"
-            });
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _taskItemService.DeleteTaskItem(userId, taskItemId);
+            return StatusCode(response.StatusCode, response);
         }
 
-        //Xóa dự án
-
-        [HttpDelete("{id}")]
-        public ActionResult Delete(int id)
+        [HttpPut("reorder/{taskItemId}")]
+        [Authorize]
+        public async Task<IActionResult> ReoderStatusTask(int taskItemId, [FromBody] ReorderTaskItemRequestDto request)
         {
-            var data = dbContext.TaskItem.FirstOrDefault(x => x.Id == id);
-
-            if (data != null)
-            {
-                dbContext.TaskItem.Remove(data);
-                dbContext.SaveChanges();
-            }
-            else
-            {
-                return NotFound(new
-                {
-                    message = "Không tìm thấy task."
-                });
-            }
-            return Ok(new
-            {
-                message = "Xóa task thành công"
-            });
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _taskItemService.ReorderTaskItemAsync(taskItemId, userId, request);
+            return StatusCode(response.StatusCode, response);
         }
+
     }
 }

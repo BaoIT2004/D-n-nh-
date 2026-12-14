@@ -1,9 +1,7 @@
-
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using WebApplication1.Data;
+using WebApplication1.DTOs.StatusTask;
 using WebApplication1.Services;
 
 namespace WebApplication1.Controllers
@@ -12,37 +10,42 @@ namespace WebApplication1.Controllers
     [ApiController]
     public class StatusTaskController : Controller
     {
-        private readonly ApplicationContext dbContext;
-        private readonly StatusTaskService _statustTaskervice;
+        private readonly StatusTaskService _statusTaskService;
         public StatusTaskController(
-            ApplicationContext dbContext,
             StatusTaskService statusTaskService)
         {
-            this.dbContext = dbContext;
-            _statustTaskervice = statusTaskService;
+            _statusTaskService = statusTaskService;
         }
-
 
         //Thêm trạng thái
         [HttpPost]
         [Authorize]
         public async Task<IActionResult> AddStatusTask([FromBody] StatusTaskRequestDto request)
         {
-            var response = await _statustTaskervice.AddNewStatusTaskAsync(request);
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _statusTaskService.AddNewStatusTaskAsync(request, userId);
             return StatusCode(response.StatusCode, response);
         }
-        
 
-        //Hiển thị 
+        //Hiển thị
         [HttpGet("{projectId}")]
         [Authorize]
-        public async Task<IActionResult> AllStatusTasks(int projectId)
+        public async Task<IActionResult> GetAllStatusTasks(int projectId)
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var response = await _statustTaskervice.GetAllStatusTasksAsync(projectId, userId);
+            var response = await _statusTaskService.GetAllStatusTasksAsync(projectId, userId);
             return StatusCode(response.StatusCode, response);
         }
 
+        //Cập nhật
+        [HttpPut("update/{projectId}/{statusTaskId}")]
+        [Authorize]
+        public async Task<IActionResult> UpdateStatusTask(int projectId, int statusTaskId, [FromBody] UpdateStatusTaskRequestDto request)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _statusTaskService.UpdateStatusTaskAsync(projectId, userId, statusTaskId, request);
+            return StatusCode(response.StatusCode, response);
+        }
 
         //Xóa
         [HttpDelete("delete/{projectId}/{statusTaskId}")]
@@ -50,11 +53,18 @@ namespace WebApplication1.Controllers
         public async Task<IActionResult> DeleteStatusTask(int projectId, int statusTaskId)
         {
             var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
-            var response = await _statustTaskervice.DeleteStatusTaskAsync(projectId, userId, statusTaskId);
+            var response = await _statusTaskService.DeleteStatusTaskAsync(projectId, userId, statusTaskId);
             return StatusCode(response.StatusCode, response);
         }
 
+        //sắp xếp lại vị trí
+        [HttpPut("reorder/{projectId}")]
+        [Authorize]
+        public async Task<IActionResult> ReoderStatusTask(int projectId, [FromBody] ReorderStatusTaskRequestDto request)
+        {
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _statusTaskService.ReorderStatusAsync(projectId, userId, request);
+            return StatusCode(response.StatusCode, response);
+        }
     }
-
-
 }

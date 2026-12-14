@@ -1,7 +1,8 @@
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using WebApplication1.Data;
-using  WebApplication1.Services;
+using WebApplication1.DTOs.Project;
+using WebApplication1.Services;
 
 namespace WebApplication1.Controllers
 {
@@ -9,25 +10,22 @@ namespace WebApplication1.Controllers
     [ApiController]
     public class NewProjectController : Controller
     {
-        private readonly ApplicationContext dbContext;
         private readonly ProjectService _projectService;
 
         public NewProjectController(
-            ApplicationContext dbContext,
             ProjectService projectService)
         {
-            this.dbContext = dbContext;
             _projectService = projectService;
         }
 
-        // tạo dự án 
+        // tạo dự án
         [HttpPost]
-        [Authorize] // jwt hợp lệ mới tạo được project 
+        [Authorize] // jwt hợp lệ mới tạo được project
         public async Task<IActionResult> AddProject([FromBody] ProjectRequestDto project)
         {
-           
-            var response = await _projectService.AddNewProject(project);    
-             return StatusCode(response.StatusCode, response);
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _projectService.AddNewProject(project, userId);
+            return StatusCode(response.StatusCode, response);
         }
 
 
@@ -36,28 +34,36 @@ namespace WebApplication1.Controllers
         [Authorize]
         public async Task<IActionResult> AllProject(int userId)
         {
-            var response = await _projectService.GetAllProjects(userId);
+            var userMember = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _projectService.GetAllProjects(userId, userMember);
             return StatusCode(response.StatusCode, response);
         }
 
         //Cập nhật dự án
-        [HttpPut("{id}")]
+        [HttpPut("update/{id}")]
         [Authorize]
         public async Task<IActionResult> UpdateProject([FromBody] UpdateProjectRequestDto project, int id)
         {
-            var response = await _projectService.UpdateProjectAsync(project,id);
+            if (!int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var userId))
+            {
+                return Unauthorized();
+            }
+
+            var response = await _projectService.UpdateProjectAsync(project, id, userId);
             return StatusCode(response.StatusCode, response);
         }
 
         // Xóa dự án
-        [HttpDelete("delete/{id}")]
+        [HttpDelete("delete/{projectId}")]
         [Authorize]
-        public async Task<IActionResult> DeleteProject(int id)
+        public async Task<IActionResult> DeleteProject(int projectId)
         {
-            var response = await _projectService.DeleteProjectAsync(id);
+            var userId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var response = await _projectService.DeleteProjectAsync(projectId, userId);
             return StatusCode(response.StatusCode, response);
         }
-        
+
+       
     }
 
 }
