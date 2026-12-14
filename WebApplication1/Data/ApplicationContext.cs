@@ -56,7 +56,7 @@ public class ApplicationContext(  // constructor
         //p là một project.
         //!p.DelFlag nghĩa là DelFlag phải là false.
         modelBuilder.Entity<newProject>().HasQueryFilter(p => !p.DelFlag);
-        modelBuilder.Entity<ProjectManger>().HasQueryFilter(pm => !pm.Project.DelFlag);
+        modelBuilder.Entity<ProjectManger>().HasQueryFilter(pm => !pm.Project.DelFlag && !pm.DelFlag);
         modelBuilder.Entity<AddStatusTask>().HasQueryFilter(ad => !ad.Project!.DelFlag);
         modelBuilder.Entity<TaskItem>().HasQueryFilter(taskItem => !taskItem.DelFlag);
         modelBuilder.Entity<TaskAttachment>().HasQueryFilter(attachment =>

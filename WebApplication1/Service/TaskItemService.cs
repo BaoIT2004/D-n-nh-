@@ -1,3 +1,4 @@
+using WebApplication1.Constants;
 using WebApplication1.DTOs.ApiResponse;
 using WebApplication1.DTOs.TaskItem;
 using WebApplication1.Models;
@@ -75,6 +76,19 @@ namespace WebApplication1.Service
                 };
             }
 
+            var RoleUser = await _projectRepository.GetUserRoleAsync(response.ProjectId, userId);
+            if (RoleUser == MemberRoles.Viewer)
+            {
+                return new ApiResponse<AddTaskItemResponseDto>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Viewer chỉ được xem, không thể thêm công việc",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
             // kiểm tra task cha có tồn tại không
             if (request.ParentId != null)
             {
@@ -103,7 +117,6 @@ namespace WebApplication1.Service
                     };
                 }
             }
-
 
             // tạo mới
             var newTaskItem = new TaskItem
@@ -291,6 +304,7 @@ namespace WebApplication1.Service
             }
 
 
+
             var targetStatus = await _statusTaskRepository.GetStatusTaskById(request.StatusId);
             if (targetStatus == null)
             {
@@ -314,6 +328,21 @@ namespace WebApplication1.Service
                     Data = null!
                 };
             }
+
+
+            var RoleUser = await _projectRepository.GetUserRoleAsync(targetStatus.ProjectId, userId);
+            if (RoleUser == MemberRoles.Viewer)
+            {
+                return new ApiResponse<UpdateTaskItemResponseDto>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Viewer chỉ được xem, không thể thêm file tài liệu này",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
 
             if (targetStatus.ProjectId != taskItem.Status.ProjectId)
             {
@@ -450,6 +479,21 @@ namespace WebApplication1.Service
                     Errors = new List<string>()
                 };
             }
+
+
+            var RoleUser = await _projectRepository.GetUserRoleAsync(taskItem.Status.ProjectId, userId);
+            if (RoleUser == MemberRoles.Viewer)
+            {
+                return new ApiResponse<UpdateAssigneeResponseDto>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Viewer chỉ được xem, không thể giao nhiệm vụ cho các thành viên khác",
+                    Data = null!,
+                    Errors = new List<string>()
+                };
+            }
+
 
             // 3. Kiểm tra người được giao có thuộc dự án không
             string? assigneeEmail = null;

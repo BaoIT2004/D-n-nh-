@@ -125,7 +125,6 @@ namespace WebApplication1.Service
                 },
                 Errors = new List<string>()
             };
-
         }
 
 
@@ -222,7 +221,8 @@ namespace WebApplication1.Service
                     await _projectMemberRepository.AddMemberAsync(new ProjectManger
                     {
                         ProjectId = invitation.ProjectId,
-                        UserId = userId
+                        UserId = userId,
+                        Role = "Viewer"
                     });
                 }
             }

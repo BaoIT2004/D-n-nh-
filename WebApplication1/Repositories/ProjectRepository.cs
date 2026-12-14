@@ -67,5 +67,32 @@ namespace WebApplication1.Repositories
         {
             return await _dbContext.SaveChangesAsync();
         }
+
+        //Kiểm
+        //  tra role người dùng
+        public async Task<string?> GetUserRoleAsync(int projectId, int userId)
+        {
+            var project = await _dbContext.Projects
+            .Where(project => project.Id == projectId)
+            .Select(project => new
+            {
+                project.UserId // mỗi dự án lấy ra 1 chủ dự an
+            }).FirstOrDefaultAsync();
+
+            if (project == null)
+            {
+                return null;
+            }
+
+            if (project.UserId == userId)
+            {
+                return "Owner";
+            }
+
+            return await _dbContext.ProjectMembers
+                .Where(member => member.ProjectId == projectId && member.UserId == userId)
+                .Select(member => member.Role).FirstOrDefaultAsync();
+        }
+
     }
 }

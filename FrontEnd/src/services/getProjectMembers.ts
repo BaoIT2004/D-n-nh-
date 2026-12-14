@@ -1,13 +1,8 @@
+import type { Member } from "../hooks/Member/use-view-members";
 import { apiRequest, type ServiceResult } from "./Api";
 
-export interface Member {
-  id: number;
-  email: string;
-}
-
-export  function getProjectMembers(
-  projectId: number
+export function getProjectMembers(
+  projectId: number,
 ): Promise<ServiceResult<Member[]>> {
-  return apiRequest<Member[]>(`/api/ProjectMembers/view/${projectId}`)
+  return apiRequest<Member[]>(`/api/ProjectMembers/view/${projectId}`);
 }
-

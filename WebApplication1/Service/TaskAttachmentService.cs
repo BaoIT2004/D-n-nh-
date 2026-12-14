@@ -1,6 +1,8 @@
 
 using Microsoft.AspNetCore.StaticFiles;
+using WebApplication1.Constants;
 using WebApplication1.DTOs.ApiResponse;
+using WebApplication1.DTOs.StatusTask;
 using WebApplication1.DTOs.TaskItem;
 using WebApplication1.Models;
 using WebApplication1.Repositories;
@@ -62,6 +64,19 @@ namespace WebApplication1.Services
                     Message = "Bạn không có quyền truy cập task này",
                     Data = null!,
                     Errors = new List<string> { "Bạn không có quyền truy cập task này" }
+                };
+            }
+
+            var RoleUser = await _projectRepository.GetUserRoleAsync(task.Status.ProjectId, userId);
+            if (RoleUser == MemberRoles.Viewer)
+            {
+                return new ApiResponse<TaskAttachmentResponseDto>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Viewer chỉ được xem, không thể thêm file tài liệu này",
+                    Data = null!,
+                    Errors = new List<string>()
                 };
             }
 
@@ -279,6 +294,19 @@ namespace WebApplication1.Services
                     StatusCode = StatusCodes.Status403Forbidden,
                     Status = false,
                     Message = "bạn không có quyền truy cập công việc",
+                    Data = false,
+                    Errors = new List<string>()
+                };
+            }
+
+            var RoleUser = await _projectRepository.GetUserRoleAsync(task.Status.ProjectId, userId);
+            if (RoleUser == MemberRoles.Viewer)
+            {
+                return new ApiResponse<bool>
+                {
+                    StatusCode = StatusCodes.Status403Forbidden,
+                    Status = false,
+                    Message = "Viewer chỉ được xem, không thể thêm file tài liệu này",
                     Data = false,
                     Errors = new List<string>()
                 };
