@@ -400,45 +400,13 @@ namespace WebApplication1.Service
             }
 
             var taskItems = new List<TaskItem> { taskItem };
-            var descendants = await _taskItemRepositories.GetDescendantTaskItemsAsync(taskItemId);
+            var descendants = await _taskItemRepositories.GetDescendantTaskItemsAsync(
+                taskItemId,
+                taskItem.Status.ProjectId
+            );
             taskItems.AddRange(descendants);
-
-            // Lấy danh sách file đính kèm của Task
-            var attachments = new List<TaskAttachment>();
-
-            for (int i = 0; i < taskItems.Count; i++)
-            {
-                var taskAttachments = await _taskAttachmentRepository.GetTaskAttachmentsAsync(taskItems[i].Id);
-                attachments.AddRange(taskAttachments);
-            }
-            // Đường dẫn thư mục lưu file
-            var directory = Path.Combine(_environment.ContentRootPath, "App_Data", "TaskAttachments");
-            try
-            {
-                // Duyệt qua từng file đính kèm
-                foreach (var attachment in attachments)
-                {
-                    // Lấy đường dẫn file
-                    var filePath = Path.Combine(directory, Path.GetFileName(attachment.StoredFileName));
-                    // Kiểm tra file có tồn tại không
-                    if (System.IO.File.Exists(filePath))
-                    {
-                        // Xóa file
-                        System.IO.File.Delete(filePath);
-                    }
-                }
-            }
-            catch (Exception)
-            {
-                return new ApiResponse<bool>
-                {
-                    StatusCode = 500,
-                    Status = false,
-                    Message = "Không thể xóa file đính kèm.",
-                    Data = false
-                };
-            }
-            //Xóa công việc
+            var taskItemIds = taskItems.Select(t => t.Id).ToList();
+            await _taskAttachmentRepository.SoftDeleteAttachmentsByTaskItemIdsAsync(taskItemIds);
             await _taskItemRepositories.DeleteTaskItemReposity(taskItems);
 
             return new ApiResponse<bool>
