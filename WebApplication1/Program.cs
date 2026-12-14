@@ -63,7 +63,9 @@ builder.Services.AddCors(options =>
     options.AddPolicy("AllowReactApp",
         policy =>
         {
-            policy.WithOrigins("http://localhost:5173")
+            policy.WithOrigins("http://localhost:5173",
+            "http://localhost:3000",
+            "https://d-n-nh-frontend.onrender.com")
             .AllowAnyHeader()  // Cho phép frontend gửi mọi loại HTTP Header lên backend.
             .AllowAnyMethod()  // Cho phép frontend sử dụng tất cả HTTP Method.
             .AllowCredentials();// Cho phép frontend gửi thông tin xác thực (credentials) kèm theo request
@@ -81,7 +83,7 @@ builder.Services.AddDbContext<ApplicationContext>(
 
 var app = builder.Build();
 
-using(var scope = app.Services.CreateScope())
+using (var scope = app.Services.CreateScope())
 {
     scope.ServiceProvider.GetRequiredService<ApplicationContext>().Database.Migrate();
 }
