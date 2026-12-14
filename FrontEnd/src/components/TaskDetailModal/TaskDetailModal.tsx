@@ -28,9 +28,11 @@ export default function TaskDetailModal() {
   const navigate = useNavigate();
   const { id } = useParams();
   const { data: task, isLoading, isError } = useTaskItem(Number(id));
-  const { mutate: addFile } = useAddFile();
+  const { mutate: addFile, isPending: isAddingFile } = useAddFile();
   const [file, setFile] = useState<File | null>(null); //kiểu của state là File (đối tượng file của trình duyệt) hoặc null.
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const fileUploadRef = useRef(false);
+  const fileDeleteRef = useRef(false);
   //lấy danh sách file đính kèm của task từ BE để hiển thị lên màn hình.
   const { data: filesData } = useGetFiles(Number(id));
   const files = filesData?.success ? filesData.data : [];
@@ -40,7 +42,11 @@ export default function TaskDetailModal() {
   const [isSubtaskInputOpen, setIsSubtaskInputOpen] = useState(false);
 
   const { data: members = [] } = useProjectMembers(task?.projectId ?? 0);
-  const { mutate: changeAssignee } = useUpdateAssignee();
+  const { mutate: changeAssignee, isPending: isUpdatingAssignee } =
+    useUpdateAssignee();
+  const assigneeUpdateRef = useRef(false);
+  const taskUpdateRef = useRef(false);
+  const subtaskCreateRef = useRef(false);
 
   const [isTaskAssigneeMenuOpen, setIsTaskAssigneeMenuOpen] = useState(false);
   const [openSubtaskAssigneeId, setOpenSubtaskAssigneeId] = useState<
@@ -50,9 +56,10 @@ export default function TaskDetailModal() {
     useUpdateTaskItem();
 
   const [subTitle, setSubTitle] = useState("");
-  const { mutate: createMutation } = useCreateTaskItem();
+  const { mutate: createMutation, isPending: isCreatingSubtask } =
+    useCreateTaskItem();
 
-  const { mutate: deleteFile } = useDeleteFile();
+  const { mutate: deleteFile, isPending: isDeletingFile } = useDeleteFile();
 
   const [description, setDescription] = useState("");
   useEffect(() => {
@@ -90,6 +97,9 @@ export default function TaskDetailModal() {
   const currentTask = task;
 
   function saveDescription() {
+    if (taskUpdateRef.current || isUpdatingTask) return;
+    taskUpdateRef.current = true;
+
     updateTaskItem(
       {
         taskItemId: currentTask.id,
@@ -104,6 +114,9 @@ export default function TaskDetailModal() {
       {
         onSuccess: () => toast.success("Đã lưu mô tả"),
         onError: (error) => toast.error(error.message),
+        onSettled: () => {
+          taskUpdateRef.current = false;
+        },
       },
     );
   }
@@ -130,10 +143,12 @@ export default function TaskDetailModal() {
 
   // thêm file
   function handleChange() {
+    if (fileUploadRef.current || isAddingFile) return;
     if (!file) {
       toast.error("Chưa chọn file");
       return;
     }
+    fileUploadRef.current = true;
     addFile(
       {
         taskItemId: Number(id),
@@ -148,16 +163,24 @@ export default function TaskDetailModal() {
         onError: (Error) => {
           toast.error(Error.message);
         },
+        onSettled: () => {
+          fileUploadRef.current = false;
+        },
       },
     );
   }
 
   // xóa file
   function handleDeleteFile(attachmentId: number) {
+    if (fileDeleteRef.current || isDeletingFile) return;
     if (!window.confirm("Bạn có chắc muốn xóa file này?")) return;
+    fileDeleteRef.current = true;
     deleteFile(attachmentId, {
       onSuccess: () => toast.success("Xóa file thành công"),
       onError: (e) => toast.error(e.message),
+      onSettled: () => {
+        fileDeleteRef.current = false;
+      },
     });
   }
 
@@ -167,17 +190,24 @@ export default function TaskDetailModal() {
     assigneeId: number | null,
     parentTaskId: number | null,
   ) {
+    if (assigneeUpdateRef.current || isUpdatingAssignee) return;
+    assigneeUpdateRef.current = true;
+
     changeAssignee(
       { taskItemId, assigneeId, parentTaskId },
       {
         onSuccess: () => toast.success("Cập nhật thành công"),
         onError: (e) => toast.error(e.message),
+        onSettled: () => {
+          assigneeUpdateRef.current = false;
+        },
       },
     );
   }
 
   // hàm thay đổi người thực hiện
   function handleSelectTaskAssignee(assigneeId: number | null) {
+    if (assigneeUpdateRef.current || isUpdatingAssignee) return;
     updateTaskAssignee(currentTask.id, assigneeId, currentTask.parentId);
     setIsTaskAssigneeMenuOpen(false);
   }
@@ -187,17 +217,20 @@ export default function TaskDetailModal() {
     taskItemId: number,
     assigneeId: number | null,
   ) {
+    if (assigneeUpdateRef.current || isUpdatingAssignee) return;
     updateTaskAssignee(taskItemId, assigneeId, currentTask.id);
     setOpenSubtaskAssigneeId(null);
   }
 
   //cập nhật taskItem
   function handleDueDateChange(dueDate: string) {
+    if (taskUpdateRef.current || isUpdatingTask) return;
     if (!dueDate) {
       toast.error("Ngày hết hạn không được để trống");
       return;
     }
 
+    taskUpdateRef.current = true;
     updateTaskItem(
       {
         title: currentTask.title,
@@ -216,15 +249,44 @@ export default function TaskDetailModal() {
         onError: (Error) => {
           toast.error(Error.message);
         },
+        onSettled: () => {
+          taskUpdateRef.current = false;
+        },
+      },
+    );
+  }
+
+  function handleStatusChange(statusId: number) {
+    if (taskUpdateRef.current || isUpdatingTask) return;
+    taskUpdateRef.current = true;
+
+    updateTaskItem(
+      {
+        taskItemId: currentTask.id,
+        title: currentTask.title,
+        startDate: currentTask.startDate.slice(0, 10),
+        dueDate: currentTask.dueDate,
+        workType: currentTask.workType,
+        degree: currentTask.degree,
+        statusId,
+        description: currentTask.description,
+      },
+      {
+        onError: (error) => toast.error(error.message),
+        onSettled: () => {
+          taskUpdateRef.current = false;
+        },
       },
     );
   }
 
   // thêm Subtasks
   const handleAddSubtask = () => {
+    if (subtaskCreateRef.current || isCreatingSubtask) return;
     const title = subTitle.trim();
     if (!title) return;
 
+    subtaskCreateRef.current = true;
     createMutation(
       {
         title,
@@ -242,6 +304,9 @@ export default function TaskDetailModal() {
           setIsSubtaskInputOpen(false);
         },
         onError: (e) => toast.error(e.message),
+        onSettled: () => {
+          subtaskCreateRef.current = false;
+        },
       },
     );
   };
@@ -293,10 +358,12 @@ export default function TaskDetailModal() {
               />
               <div className="flex">
                 <button
+                  type="button"
+                  disabled={isUpdatingTask}
                   className="mt-2 ml-auto rounded bg-[#29903b] px-4 py-2 text-white disabled:opacity-50"
                   onClick={saveDescription}
                 >
-                  Save
+                  {isUpdatingTask ? "Saving..." : "Save"}
                 </button>
               </div>
             </section>
@@ -314,11 +381,12 @@ export default function TaskDetailModal() {
                 />
 
                 <button
+                  disabled={isAddingFile}
                   className="rounded-md border bg-white px-4 py-1.5 text-sm font-medium shadow-sm hover:bg-gray-50"
                   type="button"
                   onClick={handleChange}
                 >
-                  + Add attachment
+                  {isAddingFile ? "Uploading..." : "+ Add attachment"}
                 </button>
               </div>
 
@@ -338,6 +406,8 @@ export default function TaskDetailModal() {
                         className="flex items-center justify-between rounded-md border border-blue-200 px-3 py-2 text-sm"
                       >
                         <button
+                          type="button"
+                          disabled={downloadMutation.isPending}
                           className="truncate text-left text-blue-600 hover:underline disabled:opacity-50"
                           onClick={() =>
                             downloadMutation.mutate(
@@ -356,6 +426,7 @@ export default function TaskDetailModal() {
                           {/* xóa */}
                           <button
                             type="button"
+                            disabled={isDeletingFile}
                             className="flex w-4 justify-center cursor-pointer"
                             onClick={() => handleDeleteFile(f.id)}
                           >
@@ -439,19 +510,21 @@ export default function TaskDetailModal() {
                           <div className="relative px-3 py-2">
                             <button
                               type="button"
+                              disabled={isUpdatingAssignee}
                               onClick={() =>
                                 setOpenSubtaskAssigneeId((current) =>
                                   current === st.id ? null : st.id,
                                 )
                               }
-                              className="block max-w-full truncate rounded px-2 py-1 text-left text-gray-600 hover:bg-gray-100"
+                              className="block max-w-full truncate rounded px-2 py-1 text-left text-gray-600 hover:bg-gray-100 disabled:opacity-50"
                             >
                               {st.assigneeEmail ?? "Unassigned"}
                             </button>
                             {openSubtaskAssigneeId === st.id && (
                               <ul className="absolute left-0 top-full z-10 w-64 rounded-md border bg-white text-left shadow-lg">
                                 <li
-                                  className="cursor-pointer px-3 py-2 text-gray-500 hover:bg-gray-100"
+                                  aria-disabled={isUpdatingAssignee}
+                                  className={`cursor-pointer px-3 py-2 text-gray-500 hover:bg-gray-100 ${isUpdatingAssignee ? "pointer-events-none opacity-50" : ""}`}
                                   onClick={() =>
                                     handleSelectSubtaskAssignee(st.id, null)
                                   }
@@ -461,7 +534,8 @@ export default function TaskDetailModal() {
                                 {members.map((m) => (
                                   <li
                                     key={m.id}
-                                    className="cursor-pointer px-3 py-2 hover:bg-gray-100"
+                                    aria-disabled={isUpdatingAssignee}
+                                    className={`cursor-pointer px-3 py-2 hover:bg-gray-100 ${isUpdatingAssignee ? "pointer-events-none opacity-50" : ""}`}
                                     onClick={() =>
                                       handleSelectSubtaskAssignee(st.id, m.id)
                                     }
@@ -489,10 +563,12 @@ export default function TaskDetailModal() {
                         onChange={(e) => setSubTitle(e.target.value)}
                       />
                       <button
+                        type="button"
+                        disabled={isCreatingSubtask}
                         className="rounded-[5px] bg-blue-600 ml-auto px-1.5 py-1.5 text-sm text-white hover:bg-blue-700"
                         onClick={handleAddSubtask}
                       >
-                        <AiOutlineEnter />
+                        {isCreatingSubtask ? "..." : <AiOutlineEnter />}
                       </button>
                     </div>
 
@@ -514,17 +590,9 @@ export default function TaskDetailModal() {
               <ul className="space-y-1">
                 <select
                   value={task.statusId}
+                  disabled={isUpdatingTask}
                   onChange={(e) => {
-                    updateTaskItem({
-                      taskItemId: task.id,
-                      title: task.title,
-                      startDate: task.startDate.slice(0, 10),
-                      dueDate: task.dueDate,
-                      workType: task.workType,
-                      degree: task.degree,
-                      statusId: Number(e.target.value),
-                      description: task.description,
-                    });
+                    handleStatusChange(Number(e.target.value));
                   }}
                 >
                   {statusTasks.map((status) => (
@@ -548,17 +616,19 @@ export default function TaskDetailModal() {
                   <dd className="text-right">
                     <button
                       type="button"
+                      disabled={isUpdatingAssignee}
                       onClick={() =>
                         setIsTaskAssigneeMenuOpen(!isTaskAssigneeMenuOpen)
                       }
-                      className="rounded px-2 py-1 text-gray-600 hover:bg-gray-100"
+                      className="rounded px-2 py-1 text-gray-600 hover:bg-gray-100 disabled:opacity-50"
                     >
                       {task.assigneeEmail ?? "Unassigned"}
                     </button>
                     {isTaskAssigneeMenuOpen && (
                       <ul className="absolute right-0 top-8 z-10 w-64 rounded-md border bg-white text-left shadow-lg">
                         <li
-                          className="cursor-pointer px-3 py-2 text-gray-500 hover:bg-gray-100"
+                          aria-disabled={isUpdatingAssignee}
+                          className={`cursor-pointer px-3 py-2 text-gray-500 hover:bg-gray-100 ${isUpdatingAssignee ? "pointer-events-none opacity-50" : ""}`}
                           onClick={() => handleSelectTaskAssignee(null)}
                         >
                           Unassigned
@@ -566,7 +636,8 @@ export default function TaskDetailModal() {
                         {members.map((m) => (
                           <li
                             key={m.id}
-                            className="cursor-pointer px-3 py-2 hover:bg-gray-100"
+                            aria-disabled={isUpdatingAssignee}
+                            className={`cursor-pointer px-3 py-2 hover:bg-gray-100 ${isUpdatingAssignee ? "pointer-events-none opacity-50" : ""}`}
                             onClick={() => handleSelectTaskAssignee(m.id)}
                           >
                             {m.email}
@@ -627,6 +698,7 @@ export default function TaskDetailModal() {
                   </dt>
                   <dd className="text-gray-500">
                     <DatePicker
+                      disabled={isUpdatingTask}
                       selected={task.dueDate ? new Date(task.dueDate) : null}
                       onChange={(
                         d: Date | null, //d là ngày người dùng vừa chọn : Date | null là khai báo kiểu cho TypeScript: d là một đối tượng Date, hoặc null (khi người dùng xóa ô ngày).

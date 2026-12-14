@@ -21,15 +21,8 @@ namespace WebApplication1.Repositories
 
         public async Task AddTaskItem(TaskItem taskItem)
         {
-            try
-            {
-                await _dbcontext.TaskItem.AddAsync(taskItem);
-                await _dbcontext.SaveChangesAsync();
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine("Lỗi: ", ex);
-            }
+            await _dbcontext.TaskItem.AddAsync(taskItem);
+            await _dbcontext.SaveChangesAsync();
         }
 
         public async Task<List<TaskItem>> GetAllTaskItemAsync(int statusId)

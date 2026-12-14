@@ -57,8 +57,8 @@ namespace WebApplication1.Services
                     Errors = new List<string>()
                 };
             }
-
-            var user = await _projectMemberRepository.GetUserByEmailAsync(request.Email);
+            var email = request.Email.Trim().ToLowerInvariant();
+            var user = await _projectMemberRepository.GetUserByEmailAsync(email);
 
             if (user == null)
             {

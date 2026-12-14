@@ -1,6 +1,6 @@
 import toast from "react-hot-toast";
 import { useDeleteTaskItem } from "../../hooks/tasks/use-task-item-mutations";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 type DeleteTaskModalProps = {
   onClose: () => void;
@@ -13,10 +13,14 @@ export default function DeleteTaskModal({
   taskItemId,
   statusId,
 }: DeleteTaskModalProps) {
-  const { mutate: deleteTaskItem } = useDeleteTaskItem();
+  const { mutate: deleteTaskItem, isPending } = useDeleteTaskItem();
   const [confirmText, setConfirmText] = useState("");
+  const deleteTaskRef = useRef(false);
   //xóa dự án
   function handleDeleteTaskItem(taskItemId: number) {
+    if (deleteTaskRef.current || isPending) return;
+    deleteTaskRef.current = true;
+
     deleteTaskItem(
       {
         taskItemId,
@@ -25,9 +29,13 @@ export default function DeleteTaskModal({
       {
         onSuccess: () => {
           toast.success("Xóa thành công");
+          onClose();
         },
         onError: (Error) => {
           toast.error(Error.message);
+        },
+        onSettled: () => {
+          deleteTaskRef.current = false;
         },
       },
     );
@@ -76,11 +84,11 @@ export default function DeleteTaskModal({
             </button>
             <button
               type="button"
-              disabled={confirmText !== "delete"}
+              disabled={confirmText !== "delete" || isPending}
               onClick={() => handleDeleteTaskItem(taskItemId)}
               className={`rounded-md bg-gray-200 px-4 py-2 text-gray-400 ${confirmText === "delete" ? "bg-red-500 text-white" : "bg-gray-200"}`}
             >
-              Delete
+              {isPending ? "Deleting..." : "Delete"}
             </button>
           </div>
         </div>

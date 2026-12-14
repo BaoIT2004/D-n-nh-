@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { loginUser } from "../services/UserService";
 import { Link, useNavigate } from "react-router-dom";
 import toast from "react-hot-toast";
@@ -8,20 +8,21 @@ function Login() {
   const [Email, SetEmail] = useState("");
   const [Password, setPassword] = useState("");
   const [message, setMessage] = useState("");
-  const [, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-
+  const submittingRef = useRef(false);
   async function handleLogin() {
+    if (submittingRef.current) return;
     if (!Email.trim() || !Password.trim()) {
       setMessage("empty");
       return;
     }
+    submittingRef.current = true;
     setIsSubmitting(true);
     setMessage("");
     try {
       const result = await loginUser(Email, Password);
-      setMessage(result.message);
       if (result.success) {
         await queryClient.invalidateQueries({
           queryKey: ["currentUser"],
@@ -31,9 +32,8 @@ function Login() {
       } else {
         toast.error("Email hoặc mật khẩu không đúng");
       }
-    } catch (err) {
-      console.log(err);
     } finally {
+      submittingRef.current = false;
       setIsSubmitting(false);
     }
   }
@@ -77,12 +77,19 @@ function Login() {
               </p>
             </div>
 
-            <button
-              className="mt-1 h-10 w-full cursor-pointer rounded-md border-0 bg-[#1F2937] text-white"
-              onClick={handleLogin}
-            >
-              Đăng nhập tài khoản
-            </button>
+            {isSubmitting ? (
+              <p className="mt-1 flex h-10 w-full items-center justify-center text-gray-600">
+                Đang đăng nhập...
+              </p>
+            ) : (
+              <button
+                type="button"
+                className="mt-1 h-10 w-full cursor-pointer rounded-md border-0 bg-[#1F2937] text-white"
+                onClick={handleLogin}
+              >
+                Đăng nhập tài khoản
+              </button>
+            )}
 
             <div className="mt-4 flex h-10 items-center justify-center">
               Bạn đã có tài khoản?

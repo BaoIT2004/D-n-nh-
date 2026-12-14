@@ -40,8 +40,9 @@ public class RequestCultureMiddleware
             }
             else
             {
+                _logger.LogError(ex, "Lỗi dường dẫn: {Path}", context.Request.Path);
                 statusCode = StatusCodes.Status500InternalServerError;
-                message = ex.Message;
+                message = "Đã xảy ra lỗi vui lòng thử lại sau";
             }
             await HandleExceptionAsync(context, statusCode, message); // InternalServerError = 500  (int)HttpStatusCode.InternalServerError
         }

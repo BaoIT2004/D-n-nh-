@@ -63,9 +63,9 @@ namespace WebApplication1.Service
                     Errors = new List<string>()
                 };
             }
-
+            var email = request.Email.Trim().ToLowerInvariant();
             //Kiểm tra mail có tồn tại không
-            var user = await _projectMemberRepository.GetUserByEmailAsync(request.Email);
+            var user = await _projectMemberRepository.GetUserByEmailAsync(email);
             if (user == null)
             {
                 return new ApiResponse<ProjectInvitationResponseDto>

@@ -2,21 +2,28 @@ import toast from "react-hot-toast";
 import { useDeleteProject } from "../../hooks/projects/use-delete-project";
 import { useProjects } from "../../hooks/projects/use-projects";
 import { useUpdateProject } from "../../hooks/projects/use-update-project";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 function ProjectTable() {
   const { data: project = [], isLoading, error } = useProjects();
   const { mutate: deleteProject, isPending } = useDeleteProject();
-  const { mutate: updateProject } = useUpdateProject();
+  const { mutate: updateProject, isPending: isUpdating } = useUpdateProject();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [nameProject, setNameProject] = useState("");
   const [status, setStatus] = useState("");
+  const projectActionRef = useRef(false);
 
   //xóa
   function handleDelete(projectId: number) {
+    if (projectActionRef.current || isPending || isUpdating) return;
+    projectActionRef.current = true;
+
     deleteProject(projectId, {
       onSuccess: () => toast.success("Xóa thành công"),
       onError: (error) => toast.error(error.message),
+      onSettled: () => {
+        projectActionRef.current = false;
+      },
     });
   }
 
@@ -33,6 +40,9 @@ function ProjectTable() {
 
   //hàm cập nhật
   function handleUpdate(id: number) {
+    if (projectActionRef.current || isUpdating || isPending) return;
+    projectActionRef.current = true;
+
     updateProject(
       { projectId: id, nameProject, status },
       {
@@ -41,6 +51,9 @@ function ProjectTable() {
           setEditingId(null);
         },
         onError: (err) => toast.error(err.message),
+        onSettled: () => {
+          projectActionRef.current = false;
+        },
       },
     );
   }
@@ -113,9 +126,10 @@ function ProjectTable() {
                     <button
                       type="button"
                       className="p-3 text-green-600 cursor-pointer"
+                      disabled={isUpdating || isPending}
                       onClick={() => handleUpdate(item.id)}
                     >
-                      Lưu
+                      {isUpdating ? "Đang lưu..." : "Lưu"}
                     </button>
                     <button
                       type="button"
@@ -137,10 +151,10 @@ function ProjectTable() {
                     <button
                       type="button"
                       className="p-3 text-red-600 cursor-pointer"
-                      disabled={isPending}
+                      disabled={isPending || isUpdating}
                       onClick={() => handleDelete(item.id)}
                     >
-                      Xóa
+                      {isPending ? "Đang xóa..." : "Xóa"}
                     </button>
                   </>
                 )}
