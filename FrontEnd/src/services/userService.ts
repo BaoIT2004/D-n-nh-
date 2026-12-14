@@ -3,7 +3,7 @@ import {
   refreshAccessToken,
   setAccessToken,
   type ServiceResult,
-} from "./Api";
+} from "./api";
 import type {
   LoginResponse,
   LogoutResponse,

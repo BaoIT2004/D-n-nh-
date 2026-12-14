@@ -1,4 +1,4 @@
-import { apiRequest, setAccessToken, refreshAccessToken } from "./Api";
+import { apiRequest, setAccessToken, refreshAccessToken } from "./api";
 import type {
   LoginResponse,
   LogoutResponse,

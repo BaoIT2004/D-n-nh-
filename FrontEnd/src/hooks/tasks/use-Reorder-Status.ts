@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { ReorderItemAsync } from "../../services/StatusTaskService";
+import { ReorderItemAsync } from "../../services/statusTaskService";
 
 export function useReorderStatus(projectId: number) {
   const queryClient = useQueryClient();

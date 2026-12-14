@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import toast from "react-hot-toast";
-import { apiRequest } from "../../services/Api";
+import { apiRequest } from "../../services/api";
 import type { ProjectInvitationResponse } from "../../types/project";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";

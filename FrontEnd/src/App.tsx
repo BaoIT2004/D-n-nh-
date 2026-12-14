@@ -1,7 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import Home from "./pages/Home";
+import Login from "./pages/login";
+import Register from "./pages/register";
+import Home from "./pages/home";
 import BoardPage from "./components/Project/AddStatusTask";
 import { useCurrentUser } from "./hooks/projects/use-projects";
 import TaskDetailModal from "./components/TaskDetailModal/TaskDetailModal";

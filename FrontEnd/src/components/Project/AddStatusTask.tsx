@@ -4,7 +4,7 @@ import Search from "../Home/Search";
 import SidebarLeft from "../Home/SidebarLeft";
 import AddProject from "./AddProject";
 import { CiSquarePlus } from "react-icons/ci";
-import { AddStatusTask } from "../../services/StatusTaskService";
+import { AddStatusTask } from "../../services/statusTaskService";
 import toast from "react-hot-toast";
 import AddStatusItem from "./AddTaskItem";
 import { useStatusTasks } from "../../hooks/tasks/use-status-tasks";

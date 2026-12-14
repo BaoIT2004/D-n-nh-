@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { GetAllStatusTaskByProject } from "../../services/StatusTaskService";
+import { GetAllStatusTaskByProject } from "../../services/statusTaskService";
 
 export function useStatusTasks(projectId: number) {
   return useQuery({

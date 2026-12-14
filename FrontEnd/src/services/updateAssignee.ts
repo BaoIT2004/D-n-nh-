@@ -1,4 +1,4 @@
-import { apiRequest, type ServiceResult } from "./Api";
+import { apiRequest, type ServiceResult } from "./api";
 
 export interface UpdateAssigneeResult {
   taskItemId: number;

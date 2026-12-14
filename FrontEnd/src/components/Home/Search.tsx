@@ -1,7 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { PiCodesandboxLogoDuotone } from "react-icons/pi";
 import { IoMdHelpCircleOutline } from "react-icons/io";
-import { logoutUser } from "../../services/UserService";
+import { logoutUser } from "../../services/userService";
 import { useEffect, useRef, useState } from "react";
 import { useCurrentUser } from "../../hooks/projects/use-projects";
 import { useSearch } from "../../hooks/Search/use-search";
