@@ -88,9 +88,9 @@ using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<ApplicationContext>().Database.Migrate();
 }
 
-app.UseMiddleware<RequestCultureMiddleware>();// đầu tiên, để bắt lỗi của mọi thứ phía sau
 //kết nối FE BE
 app.UseCors("AllowReactApp");
+app.UseMiddleware<RequestCultureMiddleware>();// đầu tiên, để bắt lỗi của mọi thứ phía sau
 app.UseAuthentication(); // VD kiểm tra khách
 app.UseMiddleware<CurrentUserMiddleware>(); // // sau UseAuthentication, VD CurrentUserMiddleware giống Bảo vệ ghi tên vào sổ
 app.UseAuthorization();
