@@ -64,8 +64,7 @@ builder.Services.AddCors(options =>
         policy =>
         {
             policy.WithOrigins("http://localhost:5173",
-            "http://localhost:3000",
-            "https://d-n-nh-frontend.onrender.com")
+            "http://localhost:3000")
             .AllowAnyHeader()  // Cho phép frontend gửi mọi loại HTTP Header lên backend.
             .AllowAnyMethod()  // Cho phép frontend sử dụng tất cả HTTP Method.
             .AllowCredentials();// Cho phép frontend gửi thông tin xác thực (credentials) kèm theo request

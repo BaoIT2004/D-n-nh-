@@ -1,5 +1,5 @@
 export const API_BASE_URL = (
-  import.meta.env.VITE_API_BASE_URL || "https://d-n-nh-4.onrender.com"
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:5024"
 ).replace(/\/+$/, "");
 
 type ApiEnvelope<T> = {
